@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Wortlisten prüfen</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 860px; margin: 24px auto; padding: 0 16px; color: #191919; }
+  .frage { font-weight: 600; margin-bottom: 8px; }
+  .liste { color: #666; font-size: 14px; }
+  .kontext { background: #f6f6f6; border-radius: 8px; padding: 16px; }
+  .kontext b { background: #ffe9a8; padding: 0 2px; }
+  .knoepfe { display: flex; gap: 8px; margin: 16px 0; }
+  button { font: inherit; padding: 8px 16px; border: 1px solid #ccc; border-radius: 6px; background: #fff; cursor: pointer; }
+  button.gewaehlt { background: #257de0; color: #fff; border-color: #257de0; }
+  .leiste { display: flex; justify-content: space-between; align-items: center; color: #666; }
+  details { margin-top: 24px; background: #fafafa; padding: 8px 16px; border-radius: 8px; }
+  kbd { border: 1px solid #ccc; border-radius: 3px; padding: 0 4px; font-size: 13px; }
+</style>
+</head>
+<body>
+<h2>Passt der Ausdruck zur Wortliste?</h2>
+<p id="start">Dein Name: <input id="name" placeholder="MO"> <button onclick="starte()">Los</button></p>
+
+<div id="tool" hidden>
+  <div class="leiste"><span id="stand"></span><span>
+    <button onclick="gehe(-1)">← zurück</button> <button onclick="gehe(1)">weiter →</button></span></div>
+  <p class="liste" id="liste"></p>
+  <p class="frage" id="frage"></p>
+  <div class="kontext" id="kontext"></div>
+  <div class="knoepfe"><button id="b_ja" onclick="setze('ja')">ja (1)</button><button id="b_nein" onclick="setze('nein')">nein (2)</button></div>
+  <p>Tasten: <kbd>1</kbd> ja, <kbd>2</kbd> nein, <kbd>←</kbd>/<kbd>→</kbd> blättern</p>
+</div>
+
+<details open>
+  <summary><b>Regel</b></summary>
+  <p>Der Ausdruck steht <b>GROSS</b> im Text. Frage: Drückt er <b>an dieser Stelle</b> Gewissheit/Bestimmtheit
+  (bzw. Unsicherheit/Einschränkung) des Kämpfers aus, über den Kampf oder sich selbst?</p>
+  <ul>
+    <li><b>ja:</b> „I'm READY to go“, „I KNOW I'm gonna win“, „MAYBE it goes to the ground“.</li>
+    <li><b>nein:</b> Füllwort oder andere Bedeutung, z. B. „you KNOW what I mean“, „I THINK the camp was in Thailand“, „OF COURSE“ als bloßes „ja“.</li>
+  </ul>
+  <p>Blind: Ausdruck-Name, Kämpfer, Ergebnis und die Labels von Jonas werden nicht gezeigt. Gespeichert wird nach jedem Klick.</p>
+</details>
+
+<script>
+let eintraege = [], labels = {}, pos = 0, name = "";
+
+async function starte() {
+  name = document.getElementById("name").value.trim();
+  if (!name) return;
+  eintraege = await (await fetch("lexikon_aufgaben.json")).json();
+  labels = await (await fetch("labels?name=" + encodeURIComponent("lexikon_" + name))).json();
+  const offen = eintraege.findIndex(e => !labels[e.id]);
+  pos = offen < 0 ? 0 : offen;
+  document.getElementById("start").hidden = true;
+  document.getElementById("tool").hidden = false;
+  zeige();
+}
+function esc(t) { return t.replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+function zeige() {
+  const e = eintraege[pos];
+  const fertig = eintraege.filter(x => labels[x.id]).length;
+  document.getElementById("stand").textContent = `${pos + 1} / ${eintraege.length} · fertig: ${fertig}`;
+  document.getElementById("liste").textContent = e.wortliste === "hedges" ? "Liste: Hedges (Unsicherheit)" : "Liste: Gewissheit";
+  document.getElementById("frage").textContent = e.frage;
+  // Großgeschriebenes (= der Treffer, der Rest ist klein) hervorheben
+  document.getElementById("kontext").innerHTML = esc(e.kontext).replace(/\b([A-Z][A-Z' ]*[A-Z]|[A-Z])\b/g, m => m === "I" ? m : `<b>${m}</b>`);
+  document.getElementById("b_ja").className = labels[e.id] === "ja" ? "gewaehlt" : "";
+  document.getElementById("b_nein").className = labels[e.id] === "nein" ? "gewaehlt" : "";
+}
+function setze(wert) {
+  labels[eintraege[pos].id] = wert;
+  fetch("save", { method: "POST", body: JSON.stringify({ name: "lexikon_" + name, labels }) });
+  if (pos < eintraege.length - 1) pos++;
+  zeige();
+}
+function gehe(d) { pos = Math.max(0, Math.min(eintraege.length - 1, pos + d)); zeige(); }
+document.addEventListener("keydown", ev => {
+  if (document.getElementById("tool").hidden) return;
+  if (ev.key === "1") setze("ja");
+  if (ev.key === "2") setze("nein");
+  if (ev.key === "ArrowLeft") gehe(-1);
+  if (ev.key === "ArrowRight") gehe(1);
+});
+</script>
+</body>
+</html>

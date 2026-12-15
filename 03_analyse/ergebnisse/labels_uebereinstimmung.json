@@ -1,0 +1,137 @@
+{
+ "stand": {
+  "MO": 50,
+  "Jonas": 50,
+  "stichprobe": 50
+ },
+ "vergleiche": [
+  {
+   "vergleich": "Moritz vs. Jonas",
+   "faelle": 50,
+   "gleich_%": 68.0,
+   "kappa": 0.55,
+   "tabelle": {
+    "hoch": {
+     "hoch": 14,
+     "mittel": 0,
+     "niedrig": 1,
+     "unklar": 2
+    },
+    "mittel": {
+     "hoch": 1,
+     "mittel": 6,
+     "niedrig": 1,
+     "unklar": 0
+    },
+    "niedrig": {
+     "hoch": 1,
+     "mittel": 1,
+     "niedrig": 3,
+     "unklar": 0
+    },
+    "unklar": {
+     "hoch": 3,
+     "mittel": 3,
+     "niedrig": 3,
+     "unklar": 11
+    }
+   }
+  },
+  {
+   "vergleich": "Moritz vs. LLM",
+   "faelle": 50,
+   "gleich_%": 50.0,
+   "kappa": 0.31,
+   "tabelle": {
+    "hoch": {
+     "hoch": 14,
+     "mittel": 1,
+     "niedrig": 1,
+     "unklar": 4
+    },
+    "mittel": {
+     "hoch": 5,
+     "mittel": 8,
+     "niedrig": 5,
+     "unklar": 6
+    },
+    "niedrig": {
+     "hoch": 0,
+     "mittel": 1,
+     "niedrig": 1,
+     "unklar": 1
+    },
+    "unklar": {
+     "hoch": 0,
+     "mittel": 0,
+     "niedrig": 1,
+     "unklar": 2
+    }
+   }
+  },
+  {
+   "vergleich": "Jonas vs. LLM",
+   "faelle": 50,
+   "gleich_%": 48.0,
+   "kappa": 0.31,
+   "tabelle": {
+    "hoch": {
+     "hoch": 14,
+     "mittel": 2,
+     "niedrig": 1,
+     "unklar": 3
+    },
+    "mittel": {
+     "hoch": 3,
+     "mittel": 6,
+     "niedrig": 3,
+     "unklar": 12
+    },
+    "niedrig": {
+     "hoch": 0,
+     "mittel": 0,
+     "niedrig": 1,
+     "unklar": 2
+    },
+    "unklar": {
+     "hoch": 0,
+     "mittel": 0,
+     "niedrig": 0,
+     "unklar": 3
+    }
+   }
+  },
+  {
+   "vergleich": "gemeinsame Labels vs. LLM",
+   "faelle": 34,
+   "gleich_%": 55.9,
+   "kappa": 0.39,
+   "tabelle": {
+    "hoch": {
+     "hoch": 11,
+     "mittel": 1,
+     "niedrig": 0,
+     "unklar": 2
+    },
+    "mittel": {
+     "hoch": 3,
+     "mittel": 5,
+     "niedrig": 2,
+     "unklar": 6
+    },
+    "niedrig": {
+     "hoch": 0,
+     "mittel": 0,
+     "niedrig": 1,
+     "unklar": 1
+    },
+    "unklar": {
+     "hoch": 0,
+     "mittel": 0,
+     "niedrig": 0,
+     "unklar": 2
+    }
+   }
+  }
+ ]
+}

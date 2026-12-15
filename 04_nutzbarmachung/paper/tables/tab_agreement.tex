@@ -1,0 +1,19 @@
+\begin{table}[htb]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Agreement between humans and automatic methods (Cohen's $\kappa$)}
+\label{tab:agreement}
+\begin{tabular}{llrrr}
+\toprule
+Task & Comparison & $n$ & Agree \% & $\kappa$ \\
+\midrule
+Speaker attribution & automatic vs. human & -- & 91.2 & 0.87 \\
+Speaker attribution & human vs. human & -- & 94.6 & 0.92 \\
+Confidence (4 classes) & rater 1 vs. rater 2 & 50 & 68.0 & 0.55 \\
+Confidence (4 classes) & rater 1 vs. LLM & 50 & 50.0 & 0.31 \\
+Confidence (4 classes) & rater 2 vs. LLM & 50 & 48.0 & 0.31 \\
+Word-list match valid & rater 1 vs. rater 2 & 200 & 55.5 & 0.21 \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,23 @@
+# Core environment for data provision and analysis (Python 3.11-3.13)
+# Versions are pinned: other spaCy versions change the lemmas and therefore some feature values slightly.
+pandas==3.1.1
+numpy==2.5.5
+scipy==1.18.1
+scikit-learn==1.9.1
+statsmodels==0.15.0
+matplotlib==3.11.2
+
+# Text processing
+spacy==3.8.18
+thinc==8.3.14
+vaderSentiment==3.3.2
+nrclex==4.1.0        # provides the NRC emotion lexicon (nrc_en.json)
+
+# Local models via Ollama (scripts 04 and 05)
+ollama==0.6.3
+
+# Video search
+yt-dlp==2026.11.23
+
+# Notebooks
+ipykernel==7.4.0

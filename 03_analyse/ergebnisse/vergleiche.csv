@@ -1,0 +1,15 @@
+vergleich,frage,variante,diff_log_loss,ki_unten,ki_oben,p,signifikant,richtung
+Stufe 1 Wortlisten vs. 0 Quote,Sprache über die Quote hinaus,erste Antwort,0.0061254836736861495,-0.0026750587885992715,0.015386790003173468,0.158,False,kein Unterschied
+Stufe 2 TF-IDF vs. 0 Quote,Sprache über die Quote hinaus,erste Antwort,0.003753752280923006,0.0005335200778193523,0.007001503906573936,0.028,True,signifikant schlechter
+Stufe 3 Embeddings vs. 0 Quote,Sprache über die Quote hinaus,erste Antwort,0.017519007699540956,-0.0014648871784999657,0.03559874660998761,0.084,False,kein Unterschied
+Stufe 4 LLM vs. 0 Quote,Sprache über die Quote hinaus,erste Antwort,0.001438963742157462,-0.0022989648315398987,0.004767033251820929,0.442,False,kein Unterschied
+Stufe 4 LLM vs. 1 Wortlisten,H8,erste Antwort,-0.004686519931528688,-0.01348844033574155,0.0033356276033790926,0.244,False,kein Unterschied
+Stufe 1 Wortlisten vs. 0 Quote,Sprache über die Quote hinaus,ganzes Interview,-0.0008801607373114528,-0.010520036943076457,0.009229241628342296,0.844,False,kein Unterschied
+Stufe 2 TF-IDF vs. 0 Quote,Sprache über die Quote hinaus,ganzes Interview,0.0021647777394337986,-0.0010692040179813343,0.005827072403786825,0.222,False,kein Unterschied
+Stufe 3 Embeddings vs. 0 Quote,Sprache über die Quote hinaus,ganzes Interview,0.003716480152483048,-0.01811499240727254,0.025702704223921954,0.784,False,kein Unterschied
+Stufe 4 LLM vs. 0 Quote,Sprache über die Quote hinaus,ganzes Interview,0.0023120660669848636,-0.00010868304800493162,0.004569038023474474,0.062,False,kein Unterschied
+Stufe 4 LLM vs. 1 Wortlisten,H8,ganzes Interview,0.0031922268042963164,-0.006608803911416055,0.013309834752965986,0.54,False,kein Unterschied
+erste Antwort vs. ganzes Interview (1 Wortlisten),H3,beide,0.007005644410997602,-0.004945441901710947,0.02038014453085064,0.304,False,kein Unterschied
+erste Antwort vs. ganzes Interview (2 TF-IDF),H3,beide,0.0015889745414892076,-0.0034082311587455504,0.006056938597000673,0.548,False,kein Unterschied
+erste Antwort vs. ganzes Interview (3 Embeddings),H3,beide,0.013802527547057908,-0.003288972314827515,0.03210858071974507,0.11,False,kein Unterschied
+erste Antwort vs. ganzes Interview (4 LLM),H3,beide,-0.0008731023248274017,-0.004113783624651102,0.0021465085862647556,0.6,False,kein Unterschied

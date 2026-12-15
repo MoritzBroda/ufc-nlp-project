@@ -1,0 +1,23 @@
+{
+ "aufrufe": 1200,
+ "schema_ok_%": 100.0,
+ "unclear_%": 8.916666666666668,
+ "determinismus_faelle": 50,
+ "determinismus_gleich_%": 96.0,
+ "sekunden_antwort": 1.5550000000000002,
+ "sekunden_interview": 2.475,
+ "verteilung": {
+  "antwort": {
+   "medium": 220,
+   "high": 177,
+   "unclear": 97,
+   "low": 56
+  },
+  "interview": {
+   "high": 378,
+   "medium": 148,
+   "low": 22,
+   "unclear": 2
+  }
+ }
+}

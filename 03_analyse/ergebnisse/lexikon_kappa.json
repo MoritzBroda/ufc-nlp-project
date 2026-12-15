@@ -1,0 +1,246 @@
+{
+ "name": "MO",
+ "fundstellen": 200,
+ "uebereinstimmung": 0.555,
+ "kappa": 0.212,
+ "entscheidung_verschieden": [
+  [
+   "gewissheit",
+   "absolutely"
+  ],
+  [
+   "gewissheit",
+   "definitely"
+  ],
+  [
+   "gewissheit",
+   "obviously"
+  ],
+  [
+   "gewissheit",
+   "of course"
+  ],
+  [
+   "gewissheit",
+   "sure"
+  ],
+  [
+   "hedges",
+   "a little bit"
+  ],
+  [
+   "hedges",
+   "i believe"
+  ],
+  [
+   "hedges",
+   "i don't know"
+  ],
+  [
+   "hedges",
+   "i guess"
+  ],
+  [
+   "hedges",
+   "i think"
+  ],
+  [
+   "hedges",
+   "kind of"
+  ],
+  [
+   "hedges",
+   "maybe"
+  ],
+  [
+   "hedges",
+   "probably"
+  ],
+  [
+   "hedges",
+   "try"
+  ]
+ ],
+ "pro_ausdruck": [
+  {
+   "wortliste": "gewissheit",
+   "ausdruck": "absolutely",
+   "n": 10,
+   "ja_jonas": 4,
+   "ja_zweite": 6,
+   "bleibt_jonas": false,
+   "bleibt_zweite": true
+  },
+  {
+   "wortliste": "gewissheit",
+   "ausdruck": "confident",
+   "n": 10,
+   "ja_jonas": 10,
+   "ja_zweite": 10,
+   "bleibt_jonas": true,
+   "bleibt_zweite": true
+  },
+  {
+   "wortliste": "gewissheit",
+   "ausdruck": "definitely",
+   "n": 10,
+   "ja_jonas": 3,
+   "ja_zweite": 10,
+   "bleibt_jonas": false,
+   "bleibt_zweite": true
+  },
+  {
+   "wortliste": "gewissheit",
+   "ausdruck": "easy",
+   "n": 10,
+   "ja_jonas": 9,
+   "ja_zweite": 6,
+   "bleibt_jonas": true,
+   "bleibt_zweite": true
+  },
+  {
+   "wortliste": "gewissheit",
+   "ausdruck": "for sure",
+   "n": 10,
+   "ja_jonas": 8,
+   "ja_zweite": 10,
+   "bleibt_jonas": true,
+   "bleibt_zweite": true
+  },
+  {
+   "wortliste": "gewissheit",
+   "ausdruck": "i know",
+   "n": 10,
+   "ja_jonas": 5,
+   "ja_zweite": 10,
+   "bleibt_jonas": true,
+   "bleibt_zweite": true
+  },
+  {
+   "wortliste": "gewissheit",
+   "ausdruck": "obviously",
+   "n": 10,
+   "ja_jonas": 2,
+   "ja_zweite": 6,
+   "bleibt_jonas": false,
+   "bleibt_zweite": true
+  },
+  {
+   "wortliste": "gewissheit",
+   "ausdruck": "of course",
+   "n": 10,
+   "ja_jonas": 3,
+   "ja_zweite": 8,
+   "bleibt_jonas": false,
+   "bleibt_zweite": true
+  },
+  {
+   "wortliste": "gewissheit",
+   "ausdruck": "ready",
+   "n": 10,
+   "ja_jonas": 10,
+   "ja_zweite": 8,
+   "bleibt_jonas": true,
+   "bleibt_zweite": true
+  },
+  {
+   "wortliste": "gewissheit",
+   "ausdruck": "sure",
+   "n": 10,
+   "ja_jonas": 3,
+   "ja_zweite": 9,
+   "bleibt_jonas": false,
+   "bleibt_zweite": true
+  },
+  {
+   "wortliste": "hedges",
+   "ausdruck": "a little bit",
+   "n": 10,
+   "ja_jonas": 3,
+   "ja_zweite": 5,
+   "bleibt_jonas": false,
+   "bleibt_zweite": true
+  },
+  {
+   "wortliste": "hedges",
+   "ausdruck": "i believe",
+   "n": 10,
+   "ja_jonas": 1,
+   "ja_zweite": 6,
+   "bleibt_jonas": false,
+   "bleibt_zweite": true
+  },
+  {
+   "wortliste": "hedges",
+   "ausdruck": "i don't know",
+   "n": 10,
+   "ja_jonas": 0,
+   "ja_zweite": 6,
+   "bleibt_jonas": false,
+   "bleibt_zweite": true
+  },
+  {
+   "wortliste": "hedges",
+   "ausdruck": "i feel like",
+   "n": 10,
+   "ja_jonas": 0,
+   "ja_zweite": 4,
+   "bleibt_jonas": false,
+   "bleibt_zweite": false
+  },
+  {
+   "wortliste": "hedges",
+   "ausdruck": "i guess",
+   "n": 10,
+   "ja_jonas": 3,
+   "ja_zweite": 7,
+   "bleibt_jonas": false,
+   "bleibt_zweite": true
+  },
+  {
+   "wortliste": "hedges",
+   "ausdruck": "i think",
+   "n": 10,
+   "ja_jonas": 2,
+   "ja_zweite": 9,
+   "bleibt_jonas": false,
+   "bleibt_zweite": true
+  },
+  {
+   "wortliste": "hedges",
+   "ausdruck": "kind of",
+   "n": 10,
+   "ja_jonas": 1,
+   "ja_zweite": 5,
+   "bleibt_jonas": false,
+   "bleibt_zweite": true
+  },
+  {
+   "wortliste": "hedges",
+   "ausdruck": "maybe",
+   "n": 10,
+   "ja_jonas": 3,
+   "ja_zweite": 9,
+   "bleibt_jonas": false,
+   "bleibt_zweite": true
+  },
+  {
+   "wortliste": "hedges",
+   "ausdruck": "probably",
+   "n": 10,
+   "ja_jonas": 2,
+   "ja_zweite": 9,
+   "bleibt_jonas": false,
+   "bleibt_zweite": true
+  },
+  {
+   "wortliste": "hedges",
+   "ausdruck": "try",
+   "n": 10,
+   "ja_jonas": 1,
+   "ja_zweite": 5,
+   "bleibt_jonas": false,
+   "bleibt_zweite": true
+  }
+ ]
+}

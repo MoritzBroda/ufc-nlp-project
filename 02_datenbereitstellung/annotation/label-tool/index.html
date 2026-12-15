@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Label Tool</title>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg1:#2a2a2a;--bg2:#3b3b3b;--card:#353535;--row:#414141;--row-h:#4a4a4a;
+  --text:#f3f3f3;--muted:#b3b3b3;--honey:#f2c230;--danger:#e46a5e;--radius:26px;
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:linear-gradient(135deg,var(--bg2),var(--bg1));background-attachment:fixed;color:var(--text);font-family:Jost,system-ui,sans-serif}
+header{display:flex;align-items:center;justify-content:center;gap:16px;padding:22px 16px 6px}
+header h1{font-size:clamp(34px,5vw,58px);font-weight:800;margin:0;letter-spacing:.5px}
+main{max-width:1560px;margin:0 auto;padding:16px 28px 48px;display:grid;grid-template-columns:minmax(300px,380px) 1fr;gap:26px}
+@media (max-width:900px){main{grid-template-columns:1fr;padding:12px 16px 40px}}
+.card{background:var(--card);border-radius:var(--radius);padding:24px 26px;box-shadow:0 12px 32px rgba(0,0,0,.28);min-width:0}
+.card h2{margin:0 0 16px;text-align:center;font-weight:800;font-size:26px;text-transform:uppercase;letter-spacing:.4px}
+.full{grid-column:1/-1}
+input,select,button{font:inherit;color:var(--text)}
+input:not([type]),input[type=text],input[type=number],select{background:var(--row);border:1px solid #555;border-radius:12px;padding:9px 12px;outline:none;min-width:0}
+input:focus,select:focus{border-color:var(--honey)}
+button{background:var(--row);border:1px solid #555;border-radius:12px;padding:9px 14px;cursor:pointer;transition:background .15s,transform .05s}
+button:hover{background:var(--row-h)}
+button:active{transform:scale(.97)}
+button.primary{background:var(--honey);color:#222;border-color:var(--honey);font-weight:700}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.section{margin:18px 0 8px;font-weight:700;text-transform:uppercase;font-size:14px;color:var(--muted);letter-spacing:.5px}
+
+/* Bibliothek */
+#lib{display:flex;flex-direction:column;gap:10px;max-height:420px;overflow:auto;padding-right:4px}
+.vid{background:var(--row);border-radius:14px;padding:13px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer;border:2px solid transparent}
+.vid:hover{background:var(--row-h)}
+.vid.active{border-color:var(--honey)}
+.vid .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vid .s{font-size:13px;color:var(--muted);white-space:nowrap}
+.vid .s.done{color:var(--honey);font-weight:700}
+.vid .del{background:none;border:none;color:var(--muted);padding:2px 6px}
+.empty{text-align:center;color:var(--muted);padding:30px 10px}
+
+/* Player */
+.player-wrap{position:relative;aspect-ratio:16/9;background:#1f1f1f;border-radius:18px;overflow:hidden}
+.player-wrap iframe,#player{position:absolute;inset:0;width:100%;height:100%;border:0}
+.placeholder{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);text-align:center;padding:20px}
+#err{color:var(--danger);margin-top:8px}
+.vtitle{font-weight:700;font-size:18px;margin:14px 0 4px;overflow-wrap:anywhere}
+
+/* Sprecher */
+#speakers{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.spk{display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:14px;background:var(--row);border:2px solid transparent}
+.spk kbd{background:#2a2a2a;border-radius:6px;padding:1px 7px;font-family:inherit;font-weight:700;font-size:13px}
+.spk.rec{border-color:currentColor;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 4px rgba(242,194,48,.18)}}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+#fighters{display:flex;flex-wrap:wrap;gap:8px}
+#fighters .fi{display:flex;align-items:center;gap:6px}
+#fighters input{width:170px}
+#status{margin-top:10px;min-height:22px}
+
+/* Timeline */
+.tl-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+#tlwrap{overflow-x:auto;overflow-y:hidden;background:#2c2c2c;border-radius:16px;padding:0 0 6px;position:relative;user-select:none}
+#tlwrap::-webkit-scrollbar{height:12px}
+#tlwrap::-webkit-scrollbar-thumb{background:#5a5a5a;border-radius:8px}
+#track{position:relative;height:118px;min-width:100%}
+#ruler{position:absolute;left:0;right:0;top:0;height:26px;border-bottom:1px solid #444}
+.tick{position:absolute;top:0;height:26px;border-left:1px solid #555;font-size:11px;color:var(--muted);padding:4px 0 0 4px;white-space:nowrap}
+#lane{position:absolute;left:0;right:0;top:34px;height:70px;cursor:pointer}
+.seg{position:absolute;top:0;height:70px;border-radius:9px;color:#1e1e1e;font-weight:700;font-size:12px;padding:6px 8px;overflow:hidden;white-space:nowrap;cursor:grab;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+.seg.sel{box-shadow:0 0 0 3px #fff;z-index:2}
+.seg.open{opacity:.75;background-image:repeating-linear-gradient(45deg,transparent 0 8px,rgba(255,255,255,.25) 8px 16px)}
+.seg .h{position:absolute;top:0;bottom:0;width:9px;cursor:ew-resize}
+.seg .h.l{left:0}.seg .h.r{right:0}
+.seg .h:hover{background:rgba(255,255,255,.35)}
+#playhead{position:absolute;top:0;bottom:0;width:2px;background:#fff;pointer-events:none;z-index:3;box-shadow:0 0 6px rgba(255,255,255,.6)}
+#playhead::before{content:"";position:absolute;top:0;left:-6px;border:7px solid transparent;border-top-color:#fff}
+
+/* Abschnittsliste */
+#segtable{width:100%;border-collapse:separate;border-spacing:0 6px;margin-top:6px}
+#segtable td{background:var(--row);padding:6px 10px;white-space:nowrap}
+#segtable td:first-child{border-radius:12px 0 0 12px}
+#segtable td:last-child{border-radius:0 12px 12px 0;text-align:right;white-space:nowrap}
+#segtable tr.sel td{background:var(--row-h)}
+#segtable input{width:96px;padding:6px 8px}
+#segtable select{padding:6px 8px}
+.seglist{max-height:320px;overflow:auto}
+details{margin-top:16px}
+summary{cursor:pointer;font-weight:700;text-transform:uppercase;font-size:14px;color:var(--muted);letter-spacing:.5px}
+</style>
+</head>
+<body>
+<header>
+  <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true">
+    <rect x="6" y="24" width="6" height="16" rx="3" fill="#f2c230"/>
+    <rect x="17" y="14" width="6" height="36" rx="3" fill="#f2c230"/>
+    <rect x="28" y="6" width="6" height="52" rx="3" fill="#f3f3f3"/>
+    <rect x="39" y="18" width="6" height="28" rx="3" fill="#f2c230"/>
+    <rect x="50" y="26" width="6" height="12" rx="3" fill="#f3f3f3"/>
+  </svg>
+  <h1>LABEL TOOL</h1>
+</header>
+
+<main>
+  <!-- Links: Videos -->
+  <section class="card">
+    <h2>Add your fight!</h2>
+    <div class="row">
+      <input id="url" type="text" placeholder="YouTube-Link einfügen" style="flex:1">
+      <button class="primary" id="add">Add</button>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <span class="muted small">Labeler</span>
+      <input id="labeler" type="text" placeholder="Dein Name" style="flex:1">
+    </div>
+    <div class="section">Video Library</div>
+    <div id="lib"></div>
+    <div id="saveinfo" class="small muted" style="margin-top:14px;text-align:center"></div>
+  </section>
+
+  <!-- Rechts: Player -->
+  <section class="card">
+    <h2>Player</h2>
+    <div class="player-wrap">
+      <div id="player"></div>
+      <div class="placeholder" id="ph">Füge links einen Link ein oder wähle ein Video aus der Library.</div>
+    </div>
+    <div id="err"></div>
+    <div class="vtitle" id="vtitle"></div>
+    <div class="section">Fighter</div>
+    <div class="row">
+      <span class="muted small">Anzahl</span>
+      <input id="nfight" type="number" min="1" max="9" value="2" style="width:72px">
+      <div id="fighters"></div>
+    </div>
+    <div class="section">Sprecher taggen</div>
+    <div id="speakers"></div>
+    <div id="status" class="muted"></div>
+  </section>
+
+  <!-- Unten: Timeline -->
+  <section class="card full">
+    <h2>Timeline</h2>
+    <div class="tl-head">
+      <div class="row">
+        <span id="clock" style="font-weight:700;font-size:20px;min-width:110px">0:00.0</span>
+        <button id="play">▶ / ❚❚</button>
+      </div>
+      <label class="row"><input type="checkbox" id="done"> Video fertig</label>
+    </div>
+    <div id="tlwrap">
+      <div id="track">
+        <div id="ruler"></div>
+        <div id="lane"></div>
+        <div id="playhead"></div>
+      </div>
+    </div>
+    <details id="fix">
+      <summary>Korrigieren</summary>
+      <p class="small muted">Kanten der Blöcke in der Timeline ziehen oder Zeiten hier eintippen. <b>Entf</b> löscht den gewählten Abschnitt, <b>← →</b> springt 5 s.</p>
+      <div class="seglist"><table id="segtable"></table></div>
+    </details>
+  </section>
+</main>
+
+<script>
+// ---------- Zustand ----------
+const LS = 'labeltool.v1';
+const COLORS = ['#f2c230','#ef8a3c','#5cc8a8','#c08bff','#5aa9e6','#ef6f6c','#a3d65c','#f28fc5','#e6d36a'];
+const REPORTER = {id:'reporter', name:'Reporter', key:'R', color:'#aab4c0'};
+const OTHER    = {id:'other',    name:'Sonstiges', key:'O', color:'#777777'};
+let state = load();
+let cur = null, player = null, apiReady = false, ready = false;
+let openSeg = null, selected = null, lastT = 0, zoom = 12, drag = null;
+
+function load(){
+  try { const s = JSON.parse(localStorage.getItem(LS)); if (s && s.videos) return s; } catch(e){}
+  return {labeler:'', videos:{}, order:[]};
+}
+// Speichern: sofort im Browser, kurz danach als Datei über server.py nach daten/
+let saveTimer = null;
+const fname = () => 'segmente_' + (state.labeler || 'anon').replace(/\W+/g,'_') + '.json';
+function save(){
+  try { localStorage.setItem(LS, JSON.stringify(state)); } catch(e){}
+  clearTimeout(saveTimer); saveTimer = setTimeout(saveFile, 800);
+}
+async function saveFile(){
+  // Nie eine leere Liste schreiben: sonst überschreibt ein frischer Browser die vorhandene Datei
+  if (!state.order.length) return;
+  const data = {labeler: state.labeler || '', saved_at: new Date().toISOString(),
+    speakers_note: 'reporter | other | f<n> = fighters[n-1]', videos: state.order.map(id => state.videos[id])};
+  try {
+    const r = await fetch('save', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(data)});
+    $('saveinfo').textContent = r.ok ? `Gespeichert in daten/${fname()} um ${new Date().toLocaleTimeString()}` : 'Speichern in Datei fehlgeschlagen!';
+  } catch(e){ $('saveinfo').textContent = 'Nur im Browser gespeichert: server.py läuft nicht.'; }
+}
+// Lädt daten/segmente_<Name>.json und ergänzt alle Videos, die im Browser noch fehlen
+async function loadFile(){
+  if (!state.labeler) return;
+  try {
+    const r = await fetch('daten/' + fname(), {cache: 'no-store'}); if (!r.ok) return;
+    const data = await r.json();
+    (data.videos || []).forEach(v => { if (!state.videos[v.id]){ state.videos[v.id] = v; state.order.push(v.id); } });
+    try { localStorage.setItem(LS, JSON.stringify(state)); } catch(e){}
+    renderAll(); if (state.order.length) selectVideo(state.order[state.order.length - 1]);
+  } catch(e){}
+}
+const V = () => cur ? state.videos[cur] : null;
+const $ = id => document.getElementById(id);
+
+function speakers(v){
+  const f = (v ? v.fighters : ['','']).map((n,i) => ({id:'f'+(i+1), name:n || 'Fighter '+(i+1), key:String(i+1), color:COLORS[i]}));
+  return [REPORTER, ...f, OTHER];
+}
+const spk = (v,id) => speakers(v).find(s => s.id === id) || {name:id, color:'#999'};
+
+// ---------- Hilfen ----------
+function fmt(t){
+  if (t == null || isNaN(t)) return '–';
+  const h = Math.floor(t/3600), m = Math.floor(t%3600/60), s = (t%60).toFixed(1).padStart(4,'0');
+  return h ? `${h}:${String(m).padStart(2,'0')}:${s}` : `${m}:${s}`;
+}
+function parseT(str){
+  const p = String(str).trim().split(':').map(Number);
+  if (p.some(isNaN)) return null;
+  return p.reduce((a,x) => a*60 + x, 0);
+}
+function videoId(url){
+  const m = String(url).match(/(?:v=|youtu\.be\/|\/live\/|\/shorts\/|\/embed\/)([\w-]{11})/) || String(url).trim().match(/^([\w-]{11})$/);
+  return m ? m[1] : null;
+}
+function parseFighters(title, n){
+  const names = [];
+  const vs = title.split(/\s+vs\.?\s+/i);
+  if (vs.length >= 2){
+    names.push(vs[0].split(/[:|–-]/).pop().trim());
+    names.push(vs[1].split(/[:|–(\-]/)[0].replace(/\b(media|pre|post|press|full|interview|face|fight|ufc)\b.*$/i,'').trim());
+  } else {
+    const c = title.match(/^([^:|]{3,40}):/);
+    if (c) names.push(c[1].trim());
+  }
+  while (names.length < n) names.push('');
+  return names;
+}
+const sortSegs = v => v.segments.sort((a,b) => a.s - b.s);
+const now = () => (player && ready && player.getCurrentTime) ? player.getCurrentTime() : 0;
+function seek(t){ if (player && ready){ if (openSeg) closeOpen(now()); const d = V()?.duration || 1e9; player.seekTo(Math.max(0, Math.min(t, d)), true); lastT = t; } }
+
+// ---------- YouTube ----------
+const tag = document.createElement('script');
+tag.src = 'https://www.youtube.com/iframe_api';
+document.head.appendChild(tag);
+window.onYouTubeIframeAPIReady = () => { apiReady = true; if (cur) mountPlayer(cur); };
+
+function mountPlayer(id){
+  $('ph').style.display = 'none'; $('err').textContent = '';
+  if (!apiReady) return;
+  if (!player){
+    player = new YT.Player('player', {
+      videoId: id,
+      playerVars: {rel:0, modestbranding:1, playsinline:1},
+      events: {
+        // Wurde während des Ladens ein anderes Video gewählt, jetzt dieses laden
+        onReady: () => { ready = true; if (cur && playerVid() !== cur) player.cueVideoById(cur); meta(); },
+        onStateChange: meta,
+        onError: e => {
+          const embed = e.data === 101 || e.data === 150;
+          $('err').innerHTML = embed
+            ? `Dieses Video darf nicht eingebettet werden. <a style="color:inherit" target="_blank" href="https://youtu.be/${cur}">Auf YouTube öffnen</a>`
+            : `YouTube-Fehler ${e.data}.`;
+        }
+      }
+    });
+  } else if (ready) {
+    player.cueVideoById(id);
+  }   // sonst: onReady lädt das gewählte Video
+}
+// Direkt nach einem Videowechsel liefert getVideoData() noch undefined
+const playerVid = () => { try { return (player && player.getVideoData && player.getVideoData()?.video_id) || null; } catch(e){ return null; } };
+function meta(){
+  const v = V(); if (!v || !player || !ready) return;
+  if (playerVid() !== v.id) return;   // Player zeigt noch das vorige Video: Länge nicht übernehmen
+  const d = player.getDuration();
+  let changed = false;
+  if (d > 0 && Math.abs((v.duration||0) - d) > 0.5){ v.duration = d; changed = true; }
+  const t = player.getVideoData && player.getVideoData().title;
+  if (t && !v.title){
+    v.title = t; changed = true;
+    if (!v.fightersTouched) v.fighters = parseFighters(t, v.fighters.length);
+  }
+  if (changed){ save(); renderAll(); }
+}
+
+// ---------- Videos ----------
+function addVideo(){
+  const id = videoId($('url').value);
+  if (!id){ $('url').style.borderColor = 'var(--danger)'; return; }
+  $('url').style.borderColor = '';
+  if (!state.videos[id]){
+    state.videos[id] = {id, url:'https://www.youtube.com/watch?v='+id, title:'', duration:0, fighters:['',''], fightersTouched:false, segments:[], done:false};
+    state.order.push(id);
+    save();
+  }
+  $('url').value = '';
+  selectVideo(id);
+}
+function selectVideo(id){
+  if (openSeg) closeOpen(lastT);
+  cur = id; selected = null;
+  const v = V();
+  v.segments = v.segments.filter(g => g.e != null);   // offene Reste aus alter Sitzung
+  mountPlayer(id);
+  renderAll();
+  meta();
+}
+function deleteVideo(id){
+  if (!confirm('Video und alle Abschnitte aus der Library entfernen?')) return;
+  delete state.videos[id];
+  state.order = state.order.filter(x => x !== id);
+  if (cur === id){ cur = null; if (player) player.stopVideo(); $('ph').style.display = ''; }
+  save(); renderAll();
+}
+
+// ---------- Taggen ----------
+function tagSpeaker(sp){
+  const v = V(); if (!v || !ready) return;
+  const t = now();
+  closeOpen(t);
+  v.segments.forEach(g => { if (g.s < t && g.e > t) g.e = t; });   // laufenden Abschnitt an t kappen
+  v.segments = v.segments.filter(g => Math.abs(g.s - t) > 0.05);
+  const seg = {s:t, e:null, sp};
+  v.segments.push(seg); sortSegs(v);
+  openSeg = seg; selected = seg;
+  save(); renderSegs(); renderSpeakers();
+}
+function closeOpen(t){
+  const v = V(); if (!v || !openSeg){ openSeg = null; return; }
+  const o = openSeg; openSeg = null;
+  if (t <= o.s + 0.2){
+    v.segments = v.segments.filter(g => g !== o);
+    if (selected === o) selected = null;
+  } else {
+    o.e = t;
+    v.segments = v.segments.filter(g => g === o || !(g.s >= o.s && g.e <= o.e));   // überdeckte entfernen
+    v.segments.forEach(g => { if (g !== o && g.s > o.s && g.s < o.e) g.s = o.e; });
+  }
+  sortSegs(v); save(); renderSegs(); renderSpeakers();
+}
+
+// ---------- Rendern ----------
+function renderAll(){ renderLib(); renderHeader(); renderSpeakers(); renderTimeline(); }
+
+function renderLib(){
+  $('labeler').value = state.labeler || '';
+  const lib = $('lib');
+  if (!state.order.length){ lib.innerHTML = '<div class="empty">Noch keine Videos.</div>'; return; }
+  lib.innerHTML = '';
+  state.order.forEach(id => {
+    const v = state.videos[id];
+    const el = document.createElement('div');
+    el.className = 'vid' + (id === cur ? ' active' : '');
+    const st = v.done ? '<span class="s done">fertig</span>'
+             : `<span class="s">${v.segments.length ? v.segments.length + ' Abschnitte' : 'waiting'}</span>`;
+    el.innerHTML = `<span class="t" title="${esc(v.title||id)}">${esc(v.title || id)}</span><span class="row" style="gap:4px;flex-wrap:nowrap">${st}<button class="del" title="Entfernen">✕</button></span>`;
+    el.onclick = e => { if (e.target.classList.contains('del')) deleteVideo(id); else selectVideo(id); };
+    lib.appendChild(el);
+  });
+}
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+function renderHeader(){
+  const v = V();
+  $('vtitle').textContent = v ? (v.title || v.id) : '';
+  $('nfight').value = v ? v.fighters.length : 2;
+  $('done').checked = !!(v && v.done);
+  const box = $('fighters'); box.innerHTML = '';
+  if (!v) return;
+  v.fighters.forEach((n,i) => {
+    const d = document.createElement('div'); d.className = 'fi';
+    d.innerHTML = `<span class="dot" style="background:${COLORS[i]}"></span><input type="text" value="${esc(n)}" placeholder="Fighter ${i+1}">`;
+    d.querySelector('input').oninput = e => { v.fighters[i] = e.target.value; v.fightersTouched = true; save(); renderSpeakers(); renderSegs(); };
+    box.appendChild(d);
+  });
+}
+function renderSpeakers(){
+  const v = V(), box = $('speakers'); box.innerHTML = '';
+  speakers(v).filter(s => s !== OTHER).forEach(s => {
+    const b = document.createElement('button');
+    b.className = 'spk' + (openSeg && openSeg.sp === s.id ? ' rec' : '');
+    b.style.color = openSeg && openSeg.sp === s.id ? s.color : '';
+    b.innerHTML = `<span class="dot" style="background:${s.color}"></span><kbd>${s.key}</kbd><span style="color:var(--text)">${esc(s.name)}</span>`;
+    b.onclick = () => { b.blur(); tagSpeaker(s.id); };
+    box.appendChild(b);
+  });
+  const x = document.createElement('button'); x.className = 'spk';
+  x.innerHTML = '<kbd>X</kbd><span>Stop</span>';
+  x.onclick = () => { x.blur(); closeOpen(now()); };
+  box.appendChild(x);
+  $('status').textContent = openSeg ? `● Aufnahme: ${spk(v, openSeg.sp).name} seit ${fmt(openSeg.s)}` : (v ? 'Video abspielen und Taste drücken, sobald jemand zu reden beginnt.' : '');
+}
+function tickStep(){
+  const c = [1,2,5,10,15,30,60,120,300,600,900,1800];
+  return c.find(x => x*zoom >= 70) || 3600;
+}
+function renderTimeline(){
+  const v = V(), d = v?.duration || 0;
+  $('track').style.width = Math.max(d*zoom, $('tlwrap').clientWidth) + 'px';
+  const r = $('ruler'); r.innerHTML = '';
+  if (d){
+    const step = tickStep();
+    for (let t = 0; t <= d; t += step){
+      const k = document.createElement('div'); k.className = 'tick';
+      k.style.left = t*zoom + 'px'; k.textContent = fmt(t).replace(/\.0$/,'');
+      r.appendChild(k);
+    }
+  }
+  renderSegs();
+}
+function renderSegs(){
+  const v = V(), lane = $('lane'); lane.innerHTML = '';
+  if (!v){ $('segtable').innerHTML = ''; return; }
+  const t = now();
+  v.segments.forEach(g => {
+    const e = g.e == null ? Math.max(t, g.s + 0.1) : g.e;
+    const s = spk(v, g.sp);
+    const el = document.createElement('div');
+    el.className = 'seg' + (g === selected ? ' sel' : '') + (g.e == null ? ' open' : '');
+    el.style.left = g.s*zoom + 'px'; el.style.width = Math.max(3, (e-g.s)*zoom) + 'px'; el.style.background = s.color;
+    el.title = `${s.name}: ${fmt(g.s)} – ${fmt(g.e)}`;
+    el.innerHTML = `<div class="h l"></div>${esc(s.name)}<div class="h r"></div>`;
+    el.onmousedown = ev => {
+      ev.stopPropagation(); selected = g;
+      if (ev.target.classList.contains('h') && g.e != null) drag = {g, edge: ev.target.classList.contains('l') ? 's' : 'e'};
+      else seek(g.s);
+      renderSegs();
+    };
+    if (g.e == null) el.dataset.open = '1';
+    lane.appendChild(el);
+  });
+  renderTable(v); renderLib();
+}
+function renderTable(v){
+  const tb = $('segtable'); tb.innerHTML = '';
+  if (!v.segments.length){ tb.innerHTML = '<tr><td class="muted" style="border-radius:12px">Noch keine Abschnitte. Video starten und R oder 1 drücken.</td></tr>'; return; }
+  const opts = speakers(v).map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('');
+  v.segments.forEach((g,i) => {
+    const tr = document.createElement('tr'); if (g === selected) tr.className = 'sel';
+    tr.innerHTML = `<td><span class="dot" style="background:${spk(v,g.sp).color};display:inline-block"></span> ${i+1}</td>
+      <td><select>${opts}</select></td>
+      <td><input value="${fmt(g.s)}"></td><td><input value="${g.e == null ? 'läuft' : fmt(g.e)}" ${g.e == null ? 'disabled' : ''}></td>
+      <td class="muted small">${g.e == null ? '' : (g.e-g.s).toFixed(1)+' s'}</td>
+      <td><button data-a="go" title="Hinspringen">▶</button> <button data-a="del" title="Löschen">✕</button></td>`;
+    const [sel] = tr.getElementsByTagName('select'); sel.value = g.sp;
+    sel.onchange = () => { g.sp = sel.value; save(); renderSegs(); };
+    const [i1,i2] = tr.getElementsByTagName('input');
+    i1.onchange = () => { const x = parseT(i1.value); if (x != null && (g.e == null || x < g.e)) { g.s = x; sortSegs(v); save(); } renderSegs(); };
+    i2.onchange = () => { const x = parseT(i2.value); if (x != null && x > g.s) { g.e = x; save(); } renderSegs(); };
+    tr.querySelector('[data-a=go]').onclick = () => { selected = g; seek(g.s); renderSegs(); };
+    tr.querySelector('[data-a=del]').onclick = () => removeSeg(g);
+    tb.appendChild(tr);
+  });
+}
+function removeSeg(g){
+  const v = V(); v.segments = v.segments.filter(x => x !== g);
+  if (openSeg === g) openSeg = null;
+  if (selected === g) selected = null;
+  save(); renderSegs(); renderSpeakers();
+}
+
+// ---------- Schleife ----------
+function loop(){
+  try { loopStep(); } catch(e){ console.error(e); }   // ein Fehler darf die Schleife nie beenden
+  requestAnimationFrame(loop);
+}
+function loopStep(){
+  if (player && ready && player.getCurrentTime){
+    const t = player.getCurrentTime();
+    if (openSeg && Math.abs(t - lastT) > 1.5) closeOpen(lastT);   // Sprung beendet Aufnahme
+    lastT = t;
+    $('clock').textContent = fmt(t);
+    const x = t*zoom;
+    $('playhead').style.left = x + 'px';
+    const open = $('lane').querySelector('[data-open]');
+    if (open && openSeg) open.style.width = Math.max(3, (t - openSeg.s)*zoom) + 'px';
+    const w = $('tlwrap');
+    if (!drag && player.getPlayerState() === 1 && (x < w.scrollLeft + 40 || x > w.scrollLeft + w.clientWidth - 80))
+      w.scrollLeft = x - w.clientWidth*0.25;
+    if (V() && !V().duration) meta();
+  }
+}
+requestAnimationFrame(loop);
+
+// Klick ins YouTube-Video gibt dem iframe den Fokus, dann kommen R/1/Leertaste nicht mehr an.
+// Fokus deshalb sofort an die Seite zurückgeben.
+window.addEventListener('blur', () => setTimeout(() => {
+  const a = document.activeElement;
+  if (a && a.tagName === 'IFRAME'){ a.blur(); window.focus(); }
+}, 0));
+
+// ---------- Timeline-Maus ----------
+const xToT = cx => (cx - $('lane').getBoundingClientRect().left) / zoom;
+$('lane').addEventListener('mousedown', e => { if (e.target.id === 'lane'){ selected = null; seek(xToT(e.clientX)); renderSegs(); } });
+$('ruler').addEventListener('mousedown', e => seek(xToT(e.clientX)));
+window.addEventListener('mousemove', e => {
+  if (!drag) return;
+  const v = V(), g = drag.g, i = v.segments.indexOf(g);
+  const prev = v.segments[i-1], next = v.segments[i+1], t = xToT(e.clientX);
+  if (drag.edge === 's') g.s = Math.max(prev ? prev.e : 0, Math.min(t, g.e - 0.2));
+  else g.e = Math.min(next ? next.s : (v.duration || 1e9), Math.max(t, g.s + 0.2));
+  renderSegs();
+});
+window.addEventListener('mouseup', () => { if (drag){ seek(drag.g[drag.edge]); save(); drag = null; renderSegs(); } });
+
+// ---------- Steuerung ----------
+function toggle(){ if (!player || !ready) return; player.getPlayerState() === 1 ? player.pauseVideo() : player.playVideo(); }
+$('play').onclick = e => { e.target.blur(); toggle(); };
+$('add').onclick = addVideo;
+$('url').addEventListener('keydown', e => { if (e.key === 'Enter') addVideo(); });
+// Beim Tippen nur im Browser merken, nicht in eine Datei schreiben ("M", "Mo", ... würden sonst Dateien anlegen)
+$('labeler').oninput = e => { state.labeler = e.target.value.trim(); try { localStorage.setItem(LS, JSON.stringify(state)); } catch(_){} };
+$('labeler').onchange = loadFile;
+$('done').onchange = e => { const v = V(); if (v){ v.done = e.target.checked; save(); renderLib(); } };
+$('nfight').onchange = e => {
+  const v = V(); if (!v) return;
+  const n = Math.max(1, Math.min(9, +e.target.value || 1));
+  while (v.fighters.length < n) v.fighters.push('');
+  v.fighters.length = n; v.fightersTouched = true;
+  save(); renderHeader(); renderSpeakers(); renderSegs();
+};
+window.addEventListener('resize', renderTimeline);
+
+document.addEventListener('keydown', e => {
+  if (e.target.matches('input,select,textarea')) return;
+  const v = V(); if (!v) return;
+  const k = e.key;
+  if (k === ' '){ e.preventDefault(); toggle(); }
+  else if (k === 'ArrowLeft' || k === 'ArrowRight'){ e.preventDefault(); seek(now() + (k === 'ArrowLeft' ? -1 : 1) * (e.shiftKey ? 1 : 5)); }
+  else if (k === 'r' || k === 'R') tagSpeaker('reporter');
+  else if (/^[1-9]$/.test(k) && +k <= v.fighters.length) tagSpeaker('f' + k);
+  else if (k === 'o' || k === 'O') tagSpeaker('other');
+  else if (k === 'x' || k === 'X' || k === 'Escape') closeOpen(now());
+  else if ((k === 'Delete' || k === 'Backspace') && selected){ e.preventDefault(); removeSeg(selected); }
+  else if (k === '[' && selected && selected.e != null){ selected.s = Math.min(now(), selected.e - 0.2); sortSegs(v); save(); renderSegs(); }
+  else if (k === ']' && selected && selected.e != null){ selected.e = Math.max(now(), selected.s + 0.2); save(); renderSegs(); }
+});
+
+renderAll();
+if (state.order.length) selectVideo(state.order[state.order.length - 1]);
+loadFile();   // Name schon bekannt? Dann gespeicherte Videos aus daten/ nachladen
+</script>
+</body>
+</html>

@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video-Check</title>
+<style>
+  :root { --bg:#f4f4f1; --card:#fff; --ink:#1d1d1b; --mute:#6b6b66; --line:#deded8;
+          --ok:#1f8a4c; --no:#c0392b; --maybe:#b7791f; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#161614; --card:#22221f; --ink:#ececE6; --mute:#9a9a92; --line:#3a3a35; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.45 system-ui, sans-serif; }
+  header { display:flex; gap:12px; align-items:center; padding:10px 16px; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+  header h1 { font-size:16px; margin:0 8px 0 0; }
+  header input, header select { font:inherit; padding:4px 8px; border:1px solid var(--line); border-radius:6px; background:var(--card); color:var(--ink); }
+  .bar { flex:1; min-width:160px; height:8px; background:var(--line); border-radius:4px; overflow:hidden; }
+  .bar > div { height:100%; background:var(--ok); width:0; }
+  main { max-width:980px; margin:16px auto; padding:0 16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+  .video { position:relative; aspect-ratio:16/9; background:#000; }
+  .video iframe { position:absolute; inset:0; width:100%; height:100%; border:0; }
+  .info { padding:14px 18px; display:grid; gap:6px; }
+  .fighter { font-size:26px; font-weight:700; }
+  .vs { color:var(--mute); font-size:17px; font-weight:400; }
+  .meta { color:var(--mute); font-size:13px; }
+  .tag { display:inline-block; padding:1px 8px; border-radius:10px; border:1px solid var(--line); font-size:12px; margin-right:4px; }
+  .tag.warn { border-color:var(--maybe); color:var(--maybe); }
+  .gruende { display:flex; gap:6px; flex-wrap:wrap; }
+  .gruende label { border:1px solid var(--line); border-radius:8px; padding:3px 9px; cursor:pointer; font-size:13px; user-select:none; }
+  .gruende input { display:none; }
+  .gruende input:checked + span { color:var(--no); font-weight:600; }
+  textarea { width:100%; font:inherit; padding:6px 8px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--ink); resize:vertical; min-height:36px; }
+  .buttons { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-top:14px; }
+  .buttons button { font:inherit; font-size:17px; font-weight:600; padding:14px; border-radius:10px; border:2px solid; background:var(--card); cursor:pointer; }
+  .no { color:var(--no); border-color:var(--no); } .maybe { color:var(--maybe); border-color:var(--maybe); } .ok { color:var(--ok); border-color:var(--ok); }
+  .buttons button:hover { filter:brightness(1.1); }
+  .nav { display:flex; justify-content:space-between; margin-top:10px; color:var(--mute); font-size:13px; }
+  .nav button { font:inherit; background:none; border:1px solid var(--line); border-radius:6px; padding:3px 10px; color:var(--ink); cursor:pointer; }
+  .done { text-align:center; padding:60px 20px; }
+  .status { font-weight:600; }
+  kbd { border:1px solid var(--line); border-bottom-width:2px; border-radius:4px; padding:0 5px; font-size:12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Video-Check</h1>
+  <label>Name <input id="name" size="8" placeholder="z. B. MO"></label>
+  <select id="filter">
+    <option value="offen">nur offene</option>
+    <option value="alle">alle</option>
+    <option value="nein">nur ✗</option>
+    <option value="unsicher">nur ?</option>
+  </select>
+  <div class="bar"><div id="fortschritt"></div></div>
+  <span id="zaehler" class="meta"></span>
+</header>
+<main id="app"><p class="meta">Lade …</p></main>
+
+<script>
+const GRUENDE = ["falscher Kämpfer", "falsches Event", "kein Media Day", "nach dem Kampf", "Dolmetscher / andere Sprache", "Kapitel falsch", "Kämpfer kommt nicht vor"];
+let daten = [], entsch = {}, liste = [], pos = 0, name = "";
+const key = r => r.fight_id + "_" + r.ecke;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function ladeName() { try { return localStorage.getItem("vc_name") || ""; } catch { return ""; } }
+function speichereName(n) { try { localStorage.setItem("vc_name", n); } catch {} }
+
+async function start() {
+  name = ladeName(); $("#name").value = name;
+  daten = await (await fetch("/zuordnung")).json();
+  await ladeEntscheidungen();
+}
+async function ladeEntscheidungen() {
+  entsch = name ? await (await fetch("/pruefung?name=" + encodeURIComponent(name))).json() : {};
+  baueListe(); pos = 0; zeige();
+}
+function baueListe() {
+  const f = $("#filter").value;
+  liste = daten.filter(r => {
+    const e = entsch[key(r)];
+    return f === "alle" || (f === "offen" ? !e : e && e.urteil === f);
+  });
+}
+function zaehle() {
+  const n = daten.length, fertig = daten.filter(r => entsch[key(r)]).length;
+  const ok = Object.values(entsch).filter(e => e.urteil === "ja").length;
+  const no = Object.values(entsch).filter(e => e.urteil === "nein").length;
+  $("#fortschritt").style.width = (100 * fertig / Math.max(n, 1)) + "%";
+  $("#zaehler").textContent = `${fertig} / ${n} geprüft · ✓ ${ok} · ✗ ${no}`;
+}
+function zeige() {
+  zaehle();
+  if (!name) { $("#app").innerHTML = `<div class="card done">Oben einen Namen eintragen, damit gespeichert werden kann.</div>`; return; }
+  if (pos >= liste.length) { $("#app").innerHTML = `<div class="card done"><h2>Fertig 🎉</h2><p class="meta">Keine Einträge in dieser Ansicht.</p></div>`; return; }
+  const r = liste[pos], e = entsch[key(r)] || {}, start = parseInt(r.start_sek) || 0;
+  const t = r.tage_vorher, warn = [];
+  if (!r.kapitel_titel) warn.push("kein Kapitel für den Kämpfer gefunden");
+  if (r.typ === "einzel") warn.push("Einzelinterview");
+  if (r.en_untertitel !== "True") warn.push("keine en-Untertitel");
+  $("#app").innerHTML = `
+  <div class="card">
+    <div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${esc(r.video_id)}?start=${start}&autoplay=1&rel=0"
+      allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+    <div class="info">
+      <div class="fighter">${esc(r.kaempfer)} <span class="vs">vs. ${esc(r.gegner)}</span></div>
+      <div><b>${esc(r.event_name)}</b> · ${esc(r.date)}</div>
+      <div class="meta">Video: <a href="${esc(r.url)}&t=${start}s" target="_blank" rel="noopener">${esc(r.titel)}</a></div>
+      <div class="meta">${esc(r.kanal)} · Upload ${esc(r.upload)} (${esc(t)} Tage vorher) · ${esc(r.dauer_min)} min
+        · Kapitel: ${r.kapitel_titel ? "„" + esc(r.kapitel_titel) + "“ ab " + Math.floor(start/60) + ":" + String(start%60).padStart(2,"0") : "–"}</div>
+      <div>${warn.map(w => `<span class="tag warn">${esc(w)}</span>`).join("")}
+        ${e.urteil ? `<span class="status">bisher: ${{ja:"✓ passt",nein:"✗ falsch",unsicher:"? unsicher"}[e.urteil]}</span>` : ""}</div>
+      <div class="gruende">${GRUENDE.map((g, i) => `<label><input type="checkbox" value="${esc(g)}" ${(e.gruende||[]).includes(g) ? "checked" : ""}><span>${i+1} ${esc(g)}</span></label>`).join("")}</div>
+      <textarea id="notiz" placeholder="Notiz (optional), z. B. richtiges Video oder Startzeit">${esc(e.notiz || "")}</textarea>
+      <div class="buttons">
+        <button class="no" onclick="urteil('nein')">✗ Falsch <kbd>←</kbd></button>
+        <button class="maybe" onclick="urteil('unsicher')">? Unsicher <kbd>↓</kbd></button>
+        <button class="ok" onclick="urteil('ja')">✓ Passt <kbd>→</kbd></button>
+      </div>
+      <div class="nav"><button onclick="zurueck()">← zurück <kbd>Backspace</kbd></button>
+        <span>${pos + 1} / ${liste.length} in dieser Ansicht · Gründe: Tasten 1–${GRUENDE.length}</span>
+        <button onclick="weiter()">überspringen <kbd>Leertaste</kbd></button></div>
+    </div>
+  </div>`;
+}
+async function urteil(u) {
+  const r = liste[pos];
+  const gruende = [...document.querySelectorAll(".gruende input:checked")].map(i => i.value);
+  entsch[key(r)] = { urteil: u, gruende, notiz: $("#notiz").value.trim(), video_id: r.video_id,
+                     kaempfer: r.kaempfer, fight_id: r.fight_id, zeit: new Date().toISOString() };
+  await fetch("/save", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name, entscheidungen: entsch }) });
+  if ($("#filter").value === "offen") { liste.splice(pos, 1); } else { pos++; }
+  zeige();
+}
+function weiter() { pos = Math.min(pos + 1, liste.length); zeige(); }
+function zurueck() {
+  if ($("#filter").value === "offen") {
+    // zur zuletzt entschiedenen Karte springen
+    const letzte = Object.entries(entsch).sort((a, b) => a[1].zeit < b[1].zeit ? 1 : -1)[0];
+    $("#filter").value = "alle"; baueListe();
+    pos = letzte ? Math.max(0, liste.findIndex(r => key(r) === letzte[0])) : 0;
+  }
+  else pos = Math.max(0, pos - 1);
+  zeige();
+}
+document.addEventListener("keydown", ev => {
+  if (ev.target.tagName === "TEXTAREA" || ev.target.tagName === "INPUT") return;
+  if (ev.key === "ArrowRight") urteil("ja");
+  else if (ev.key === "ArrowLeft") urteil("nein");
+  else if (ev.key === "ArrowDown") urteil("unsicher");
+  else if (ev.key === "Backspace") { ev.preventDefault(); zurueck(); }
+  else if (ev.key === " ") { ev.preventDefault(); weiter(); }
+  else if (/^[1-9]$/.test(ev.key)) { const c = document.querySelectorAll(".gruende input")[+ev.key - 1]; if (c) c.checked = !c.checked; }
+  else return;
+});
+// Klick ins Video nimmt den Fokus weg -> zurückholen, damit die Pfeiltasten weiter gehen
+window.addEventListener("blur", () => setTimeout(() => { if (document.activeElement.tagName === "IFRAME") document.activeElement.blur(); window.focus(); }, 100));
+$("#name").addEventListener("change", e => { name = e.target.value.trim(); speichereName(name); ladeEntscheidungen(); });
+$("#filter").addEventListener("change", () => { baueListe(); pos = 0; zeige(); });
+start();
+</script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+wortliste,ausdruck,sum,size,behalten
+gewissheit,absolutely,10,20,True
+gewissheit,confident,20,20,True
+gewissheit,definitely,13,20,True
+gewissheit,easy,15,20,True
+gewissheit,for sure,18,20,True
+gewissheit,i know,15,20,True
+gewissheit,obviously,8,20,False
+gewissheit,of course,11,20,True
+gewissheit,ready,18,20,True
+gewissheit,sure,12,20,True
+hedges,a little bit,8,20,False
+hedges,i believe,7,20,False
+hedges,i don't know,6,20,False
+hedges,i feel like,4,20,False
+hedges,i guess,10,20,True
+hedges,i think,11,20,True
+hedges,kind of,6,20,False
+hedges,maybe,12,20,True
+hedges,probably,11,20,True
+hedges,try,6,20,False

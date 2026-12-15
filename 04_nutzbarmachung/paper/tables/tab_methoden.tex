@@ -1,0 +1,23 @@
+\begin{table}[htb]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Method comparison (10 $\times$ 5-fold cross-validation, same folds for all stages)}
+\label{tab:methoden}
+\begin{tabular}{llrrlr}
+\toprule
+Stage & Text & Log-loss & AUC & $\Delta$ vs. odds [95\% CI] & s/text \\
+\midrule
+0 Odds only & both & 0.5998 & 0.729 & -- & 0.00 \\
+1 Word lists & interview & 0.5994 & 0.733 & $-$0.0009 [$-$0.0105, +0.0092] & 0.07 \\
+2 TF-IDF & interview & 0.6027 & 0.728 & +0.0022 [$-$0.0011, +0.0058] & 0.00 \\
+3 Embeddings & interview & 0.6064 & 0.728 & +0.0037 [$-$0.0181, +0.0257] & 0.04 \\
+4 LLM (zero-shot) & interview & 0.6021 & 0.726 & +0.0023 [$-$0.0001, +0.0046] & 3.77 \\
+1 Word lists & first answer & 0.6072 & 0.721 & +0.0061 [$-$0.0027, +0.0154] & 0.07 \\
+2 TF-IDF & first answer & 0.6046 & 0.722 & +0.0038 [+0.0005, +0.0070] & 0.00 \\
+3 Embeddings & first answer & 0.6210 & 0.705 & +0.0175 [$-$0.0015, +0.0356] & 0.04 \\
+4 LLM (zero-shot) & first answer & 0.6013 & 0.728 & +0.0014 [$-$0.0023, +0.0048] & 1.76 \\
+\bottomrule
+\end{tabular}
+\par\smallskip\scriptsize $\Delta>0$: worse than odds only; CI from 1{,}000 bootstrap resamples of fights.
+\end{table}

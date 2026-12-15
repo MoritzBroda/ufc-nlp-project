@@ -1,0 +1,22 @@
+# Audio and caches (created by the data provision scripts)
+02_datenbereitstellung/data/audio/*
+!02_datenbereitstellung/data/audio/korrektur/
+!02_datenbereitstellung/data/audio/*.csv
+!02_datenbereitstellung/data/audio/transkripte_final.json
+02_datenbereitstellung/data/audio/korrektur/*
+!02_datenbereitstellung/data/audio/korrektur/sprecherwahl.csv
+02_datenbereitstellung/data/youtube/flat_*
+02_datenbereitstellung/data/youtube/meta/
+02_datenbereitstellung/data/youtube/cookies.txt
+
+# Generated web app data
+04_nutzbarmachung/webapp/daten.js
+
+# Python / Jupyter / system
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+venv/
+.env
+.DS_Store

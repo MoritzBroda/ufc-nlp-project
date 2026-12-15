@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>„How are you feeling?“ – UFC-Interviews und Kampfausgang</title>
+<style>
+  :root {
+    color-scheme: light;
+    --surface: #ffffff; --surface-2: #f6f6f4; --line: #e3e3e0; --grid: #ececea;
+    --text: #191919; --text-2: #666666;
+    --s1: #257de0; --s2: #f47230; --s3: #00b894; --s7: #6a4ce2;
+    --gut: #008a17; --schlecht: #ec4647; --neutral: #9a9a9a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --surface: #191919; --surface-2: #232322; --line: #383838; --grid: #2c2c2b;
+      --text: #efefef; --text-2: #9c9c9c;
+      --s1: #338ced; --s2: #e76624; --s3: #00a888; --s7: #9887ef;
+      --gut: #0aac23; --schlecht: #eb6263; --neutral: #777;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--surface); color: var(--text); }
+  header { padding: 20px 28px 0; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--surface); z-index: 5; }
+  header h1 { font-size: 20px; margin: 0 0 2px; }
+  header p { margin: 0 0 12px; color: var(--text-2); font-size: 13px; }
+  nav { display: flex; gap: 4px; flex-wrap: wrap; }
+  nav button { font: inherit; border: 0; background: none; padding: 8px 14px; cursor: pointer; color: var(--text-2); border-bottom: 2px solid transparent; }
+  nav button.aktiv { color: var(--text); border-bottom-color: var(--s1); font-weight: 600; }
+  main { max-width: 1180px; margin: 0 auto; padding: 24px 28px 80px; }
+  section { display: none; } section.aktiv { display: block; }
+  h2 { font-size: 22px; margin: 8px 0 12px; }
+  h3 { font-size: 17px; margin: 32px 0 8px; }
+  .hinweis { color: var(--text-2); font-size: 13px; }
+  .karte { background: var(--surface-2); border-radius: 10px; padding: 16px 20px; margin: 12px 0; }
+  .kacheln { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 16px 0; }
+  .kachel { background: var(--surface-2); border-radius: 10px; padding: 14px 18px; }
+  .kachel .zahl { font-size: 28px; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .kachel .was { color: var(--text-2); font-size: 13px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--text-2); font-weight: 600; position: sticky; top: 0; background: var(--surface); }
+  td.zahl, th.zahl { text-align: right; }
+  .scroll { max-height: 520px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; }
+  tr.klickbar { cursor: pointer; } tr.klickbar:hover { background: var(--surface-2); }
+  .badge { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; border: 1px solid var(--line); white-space: nowrap; }
+  .badge.ja { border-color: var(--gut); color: var(--gut); }
+  .badge.nein { color: var(--text-2); }
+  .badge.gegen { border-color: var(--schlecht); color: var(--schlecht); }
+  .badge.hinweis { border-color: var(--s2); color: var(--s2); }
+  .steuer { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin: 8px 0 12px; }
+  select, input[type=search] { font: inherit; padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--text); }
+  .legende { display: flex; gap: 16px; font-size: 13px; color: var(--text-2); margin: 4px 0; flex-wrap: wrap; }
+  .legende i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+  svg text { fill: var(--text-2); font-size: 12px; }
+  svg .achse { stroke: var(--line); } svg .gitter { stroke: var(--grid); }
+  #tooltip { position: fixed; pointer-events: none; background: var(--text); color: var(--surface); padding: 6px 10px; border-radius: 6px; font-size: 12.5px; display: none; z-index: 20; max-width: 320px; }
+  .text { white-space: pre-wrap; background: var(--surface-2); border-radius: 8px; padding: 12px 16px; max-height: 420px; overflow: auto; font-size: 14px; }
+  mark.gewissheit { background: color-mix(in srgb, var(--s1) 28%, transparent); color: inherit; }
+  mark.hedges { background: color-mix(in srgb, var(--s2) 30%, transparent); color: inherit; }
+  mark.gegner { background: color-mix(in srgb, var(--s7) 26%, transparent); color: inherit; }
+  .zwei { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 800px) { .zwei { grid-template-columns: 1fr; } }
+  code { background: var(--surface-2); padding: 1px 5px; border-radius: 4px; font-size: 13px; }
+  ol.schritte li { margin-bottom: 10px; }
+  .formel { font-family: ui-monospace, Consolas, monospace; background: var(--surface-2); padding: 8px 12px; border-radius: 6px; display: inline-block; }
+  details summary { cursor: pointer; font-weight: 600; }
+</style>
+</head>
+<body>
+<header>
+  <h1>„How are you feeling?“ – Was UFC-Kämpfer vor dem Kampf sagen und wie der Kampf ausgeht</h1>
+  <p>NLP-Projekt Jonas Schrepfer und Moritz Broda · DHBW Ravensburg · Stand der Daten: <span id="stand"></span></p>
+  <nav id="nav"></nav>
+</header>
+<main>
+
+<section id="ueberblick">
+  <h2>Überblick</h2>
+  <div class="karte"><b>Forschungsfrage:</b> Wie hängt das, was UFC-Kämpfer in den Media-Day-Interviews der Kampfwoche sagen,
+    mit ihrer Leistung im Kampf zusammen, <b>über das hinaus, was die Wettquoten schon vorhersagen</b>? Wie verändert sich
+    der Zusammenhang Runde für Runde? Startpunkt ist die erste Antwort, verglichen mit dem ganzen Interview.</div>
+  <div class="kacheln" id="kacheln"></div>
+  <h3>Antwort in einem Absatz</h3>
+  <div class="karte" id="fazit"></div>
+  <h3>Vom Rohdatensatz zur Stichprobe</h3>
+  <p class="hinweis">Jeder Filterschritt mit Zahlen (aus <code>02_datenbereitstellung/data/analyse/filter.csv</code>).</p>
+  <div id="trichter"></div>
+  <h3>Ablauf nach DASC-PM</h3>
+  <div id="ablauf"></div>
+</section>
+
+<section id="ergebnisse">
+  <h2>Ergebnisse</h2>
+  <h3>Hypothesen auf einen Blick</h3>
+  <p class="hinweis">Konfirmatorisch (H1–H4): korrigiert nach Benjamini-Hochberg (q), „bestätigt“ nur bei q &lt; 0,05 und erwarteter Richtung.
+    Explorativ (H5–H8): ohne Korrektur, nur als Hinweis zu lesen.</p>
+  <div id="hyp_tabelle"></div>
+
+  <h3>Effekt jedes Sprachmerkmals auf den Sieg, bei gleicher Quote</h3>
+  <p class="hinweis">Odds Ratio, wenn Kämpfer A in diesem Merkmal eine Standardabweichung über B liegt (Paardesign). 1 = kein Effekt,
+    rechts von 1 = gewinnt öfter als die Quote erwarten lässt. Linien: 95-%-Konfidenzintervall. Logarithmische Achse.</p>
+  <div class="legende"><span><i style="background:var(--s1)"></i>ganzes Interview</span><span><i style="background:var(--s2)"></i>erste Antwort</span></div>
+  <div id="forest"></div>
+
+  <h3>Runde für Runde (H4)</h3>
+  <p class="hinweis">Zusätzliche signifikante Treffer pro Minute in jeder Runde (A minus B), wenn A eine Standardabweichung mehr vom Merkmal hat, bei gleicher Quote.
+    Achtung: Runde 3 bis 5 gibt es nur in Kämpfen, die nicht früher beendet wurden.</p>
+  <div class="steuer">
+    <label>Merkmal <select id="runden_merkmal"></select></label>
+    <label>Text <select id="runden_variante"><option>ganzes Interview</option><option>erste Antwort</option></select></label>
+  </div>
+  <div id="runden_chart"></div>
+  <div id="runden_trend"></div>
+  <p class="hinweis">Robustheit des Trends: mit roher Strike-Differenz (statt pro Minute) und ohne die Abbruchrunden.</p>
+  <div id="runden_robust"></div>
+
+  <h3>Methodenvergleich Stufe 0–4 (Vorhersage, Kreuzvalidierung)</h3>
+  <p class="hinweis">10 × 5-fache Kreuzvalidierung auf denselben Folds. Log-Loss: kleiner ist besser. AUC: 0,5 = Zufall, 1 = perfekt.</p>
+  <div id="methoden_tabelle"></div>
+  <p class="hinweis" style="margin-top:16px">Unterschied im Log-Loss mit 95-%-Bootstrap-Intervall. Links von 0 = besser als der Vergleich.</p>
+  <div id="vergleich_chart"></div>
+
+  <h3>Fightin' Words: Welche Wörter sind typisch für welche Gruppe?</h3>
+  <div class="steuer">
+    <label>Vergleich <select id="fw_vergleich"></select></label>
+    <label>Text <select id="fw_variante"><option>ganzes Interview</option><option>erste Antwort</option></select></label>
+  </div>
+  <p class="hinweis">z-Wert der Log-Odds-Ratio mit informativem Dirichlet-Prior (Monroe et al. 2008). |z| &gt; 1,96 entspricht grob p &lt; 0,05.
+    Beschreibend, ohne Quote. Namen und Orte zeigen, dass einzelne gesprächige Kämpfer die Listen prägen.</p>
+  <div class="zwei"><div id="fw_links"></div><div id="fw_rechts"></div></div>
+</section>
+
+<section id="methoden">
+  <h2>Methoden</h2>
+  <div id="methoden_text"></div>
+  <h3>Die Wortlisten und was sie am häufigsten getroffen haben</h3>
+  <div class="steuer"><label>Wortliste <select id="lex_auswahl"></select></label></div>
+  <div class="zwei"><div id="lex_woerter"></div><div id="lex_treffer"></div></div>
+</section>
+
+<section id="validitaet">
+  <h2>Validität und Tests</h2>
+  <h3>1. Sprechertrennung: Stimmt der Text des Kämpfers?</h3>
+  <p class="hinweis">Jede 0,1 Sekunde verglichen mit unseren Labels aus dem Label-Tool, 10 Videos (siehe <code>02_datenbereitstellung/README.md</code>).</p>
+  <div id="v_sprecher"></div>
+  <h3>2. Zuversicht von Hand gelabelt: Menschen gegen Menschen, LLM gegen Menschen (H8)</h3>
+  <div id="v_labels"></div>
+  <h3>3. LLM: Form und Wiederholbarkeit</h3>
+  <div id="v_llm"></div>
+  <h3>4. Permutationstest: Verschwindet der Effekt bei zufällig gemischter Sprache?</h3>
+  <p class="hinweis">Graue Balken: Verbesserung gegenüber der Quote mit 200-mal zufällig gemischten Merkmalen. Linie: echte Verbesserung.
+    Liegt die Linie mitten in den grauen Balken, ist das Ergebnis mit Zufall vereinbar.</p>
+  <div id="v_perm" class="zwei"></div>
+  <h3>5. Wortlisten an Stichproben geprüft</h3>
+  <p class="hinweis">Die 10 häufigsten Ausdrücke je Liste an je 10 Fundstellen, von Jonas und Moritz unabhängig und blind beurteilt:
+    Drückt der Ausdruck hier wirklich Gewissheit bzw. Unsicherheit aus? Regel vorab: Ein Ausdruck bleibt, wenn mindestens die Hälfte der Urteile „ja“ ist.</p>
+  <div id="v_lex_kappa"></div>
+  <div id="v_lexikon"></div>
+  <h3>6. Fehleranalyse: Wo macht die Sprache die Vorhersage schlechter als die Quote?</h3>
+  <p class="hinweis">Pro Methode die 15 Kämpfe, bei denen die Sprache am meisten schadet. Merkmale automatisch markiert;
+    Faktor = wie viel häufiger das Merkmal unter diesen Fehlern ist als unter allen Kämpfen.</p>
+  <div id="v_fehlertypen"></div>
+  <p class="hinweis" style="margin-top:12px">Von Hand: Hauptgrund pro Kampf beim Lesen (Label-Tool <code>labeln/fehler.html</code>, Kämpfe nach Schaden sortiert).</p>
+  <div id="v_fehlertypen_hand"></div>
+  <div class="steuer" style="margin-top:12px"><label>Methode <select id="fehler_methode"></select></label></div>
+  <div id="v_fehler"></div>
+</section>
+
+<section id="daten">
+  <h2>Daten</h2>
+  <p class="hinweis">Eine Zeile pro Kämpfer und Kampf. Klick auf eine Zeile zeigt Interview, Merkmale und LLM-Begründung.</p>
+  <div class="steuer">
+    <input type="search" id="suche" placeholder="Kämpfer, Gegner oder Event suchen …" style="min-width:300px">
+    <label>Ergebnis <select id="filter_sieg"><option value="">alle</option><option value="1">Sieg</option><option value="0">Niederlage</option></select></label>
+    <label>Quote <select id="filter_fav"><option value="">alle</option><option value="1">Favorit</option><option value="0">Außenseiter</option></select></label>
+    <span class="hinweis" id="anzahl"></span>
+  </div>
+  <div class="scroll" id="daten_tabelle"></div>
+  <div id="detail"></div>
+</section>
+
+<section id="nachvollziehen">
+  <h2>Nachvollziehen</h2>
+  <div id="nachvollziehen_text"></div>
+</section>
+
+</main>
+<div id="tooltip"></div>
+<script src="daten.js"></script>
+<script>
+// ======================= Hilfsfunktionen =======================
+const D = DATEN;
+const $ = id => document.getElementById(id);
+const fmt = (x, n = 2) => (x === null || x === undefined || Number.isNaN(x)) ? "–" : Number(x).toLocaleString("de-DE", { minimumFractionDigits: n, maximumFractionDigits: n });
+const pfmt = p => p === null || p === undefined ? "–" : (p < 0.001 ? "< 0,001" : fmt(p, 3));
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const NAMEN = {
+  gewissheit: "Gewissheit", hedges: "Einschränkungen (Hedges)", zukunft: "Zukunft / Ansage", finish: "Finish-Ansagen",
+  gegner_anteil: "Anteil Gegner vs. Ich", gegner: "Gegner (Pronomen + Name)", ich: "Ich-Wörter", wir: "Wir-Wörter", woerter: "Länge (Wörter)",
+  vader: "VADER-Stimmung", nrc_fear: "NRC Angst", nrc_joy: "NRC Freude", nrc_anger: "NRC Ärger", nrc_anticipation: "NRC Vorfreude",
+  nrc_trust: "NRC Vertrauen", nrc_sadness: "NRC Traurigkeit", nrc_positive: "NRC positiv", nrc_negative: "NRC negativ",
+  "gewissheit x quote": "Gewissheit × Quote", llm_zuversicht: "LLM-Zuversicht",
+};
+const name = m => NAMEN[m] || m;
+
+function tabelle(zeilen, spalten, opt = {}) {
+  // spalten: [{k: Schlüssel, t: Titel, f: Formatierer(wert, zeile), zahl: true}]
+  if (!zeilen || !zeilen.length) return `<p class="hinweis">${opt.leer || "Noch keine Daten – Skript laufen lassen und bau_webapp.py neu starten."}</p>`;
+  let h = "<table><thead><tr>" + spalten.map(s => `<th class="${s.zahl ? "zahl" : ""}">${s.t}</th>`).join("") + "</tr></thead><tbody>";
+  zeilen.forEach((z, i) => {
+    h += `<tr ${opt.klick ? `class="klickbar" data-i="${i}"` : ""}>` + spalten.map(s => {
+      const w = s.f ? s.f(z[s.k], z) : esc(z[s.k]);
+      return `<td class="${s.zahl ? "zahl" : ""}">${w}</td>`;
+    }).join("") + "</tr>";
+  });
+  return h + "</tbody></table>";
+}
+
+const tip = $("tooltip");
+function zeigeTip(ev, html) { tip.innerHTML = html; tip.style.display = "block"; tip.style.left = (ev.clientX + 14) + "px"; tip.style.top = (ev.clientY + 14) + "px"; }
+function versteckeTip() { tip.style.display = "none"; }
+function tipsAktivieren(container) {
+  container.querySelectorAll("[data-tip]").forEach(el => {
+    el.addEventListener("mousemove", ev => zeigeTip(ev, el.dataset.tip));
+    el.addEventListener("mouseleave", versteckeTip);
+  });
+}
+
+// Punkt-mit-Intervall-Diagramm (Forest-Plot). zeilen: [{label, gruppen: [{wert, unten, oben, farbe, tip}]}]
+function forestPlot(container, zeilen, opt) {
+  const breite = Math.min(container.clientWidth || 900, 1100), links = opt.links || 230, rechts = 30;
+  const zeilenHoehe = opt.zeilenHoehe || 30, oben = 24, hoehe = oben + zeilen.length * zeilenHoehe + 30;
+  const werte = zeilen.flatMap(z => z.gruppen.flatMap(g => [g.unten, g.oben])).filter(v => v !== null && isFinite(v));
+  let min = Math.min(opt.null, ...werte), max = Math.max(opt.null, ...werte);
+  const tr = opt.log ? Math.log : (v => v);
+  const pad = (tr(max) - tr(min)) * 0.06; const a = tr(min) - pad, b = tr(max) + pad;
+  const x = v => links + (tr(v) - a) / (b - a) * (breite - links - rechts);
+  let s = `<svg width="${breite}" height="${hoehe}" role="img">`;
+  (opt.ticks || []).filter(t => tr(t) >= a && tr(t) <= b).forEach(t => {
+    s += `<line class="gitter" x1="${x(t)}" x2="${x(t)}" y1="${oben - 8}" y2="${hoehe - 26}"/><text x="${x(t)}" y="${hoehe - 10}" text-anchor="middle">${fmt(t, opt.tickNk ?? 2)}</text>`;
+  });
+  s += `<line x1="${x(opt.null)}" x2="${x(opt.null)}" y1="${oben - 8}" y2="${hoehe - 26}" stroke="var(--text-2)" stroke-width="1"/>`;
+  zeilen.forEach((z, i) => {
+    const ym = oben + i * zeilenHoehe + zeilenHoehe / 2;
+    s += `<text x="${links - 10}" y="${ym + 4}" text-anchor="end" style="fill:var(--text)">${esc(z.label)}</text>`;
+    z.gruppen.forEach((g, j) => {
+      const y = ym + (j - (z.gruppen.length - 1) / 2) * 9;
+      if (g.wert === null || g.wert === undefined) return;
+      s += `<g data-tip="${esc(g.tip)}"><rect x="${links}" y="${y - 6}" width="${breite - links - rechts}" height="12" fill="transparent"/>
+        <line x1="${x(g.unten)}" x2="${x(g.oben)}" y1="${y}" y2="${y}" stroke="${g.farbe}" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="${x(g.wert)}" cy="${y}" r="4.5" fill="${g.farbe}" stroke="var(--surface)" stroke-width="2"/></g>`;
+    });
+  });
+  container.innerHTML = s + "</svg>" + (opt.unten ? `<p class="hinweis">${opt.unten}</p>` : "");
+  tipsAktivieren(container);
+}
+
+// waagrechte Balken mit Beschriftung. zeilen: [{label, wert, farbe, tip}]
+function balken(container, zeilen, opt = {}) {
+  const breite = Math.min(container.clientWidth || 500, 560), links = opt.links || 120, zeilenHoehe = 20;
+  const hoehe = zeilen.length * zeilenHoehe + 10, max = Math.max(...zeilen.map(z => Math.abs(z.wert)), 1e-9);
+  const x = v => Math.abs(v) / max * (breite - links - 60);
+  let s = `<svg width="${breite}" height="${hoehe}">`;
+  zeilen.forEach((z, i) => {
+    const y = i * zeilenHoehe + 4;
+    s += `<g data-tip="${esc(z.tip)}"><rect x="0" y="${y}" width="${breite}" height="${zeilenHoehe - 2}" fill="transparent"/>
+      <text x="${links - 8}" y="${y + 13}" text-anchor="end" style="fill:var(--text)">${esc(z.label)}</text>
+      <rect x="${links}" y="${y + 3}" width="${Math.max(x(z.wert), 1)}" height="${zeilenHoehe - 8}" rx="3" fill="${z.farbe}"/>
+      <text x="${links + x(z.wert) + 6}" y="${y + 13}">${fmt(z.wert, opt.nk ?? 1)}</text></g>`;
+  });
+  container.innerHTML = (opt.titel ? `<b>${opt.titel}</b>` : "") + s + "</svg>";
+  tipsAktivieren(container);
+}
+
+// ======================= Navigation =======================
+const SEITEN = [["ueberblick", "Überblick"], ["ergebnisse", "Ergebnisse"], ["methoden", "Methoden"], ["validitaet", "Validität & Tests"], ["daten", "Daten"], ["nachvollziehen", "Nachvollziehen"]];
+const gezeichnet = {};
+function zeigeSeite(id) {
+  document.querySelectorAll("section").forEach(s => s.classList.toggle("aktiv", s.id === id));
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("aktiv", b.dataset.id === id));
+  if (!gezeichnet[id]) { gezeichnet[id] = true; ZEICHNE[id](); }
+  history.replaceState(null, "", "#" + id);  // ohne Springen zur Section
+}
+$("nav").innerHTML = SEITEN.map(([id, t]) => `<button data-id="${id}">${t}</button>`).join("");
+$("nav").addEventListener("click", e => e.target.dataset.id && zeigeSeite(e.target.dataset.id));
+$("stand").textContent = D.stand;
+
+// ======================= Überblick =======================
+function urteilBadge(u) {
+  if (!u) return "–";
+  const k = u.startsWith("bestätigt") ? "ja" : u.includes("Gegenrichtung") ? "gegen" : u.startsWith("Hinweis") ? "hinweis" : "nein";
+  return `<span class="badge ${k}">${esc(u)}</span>`;
+}
+function zeichneUeberblick() {
+  const s0 = D.stufe0[0] || {};
+  const konf = D.hypothesen.filter(h => h.konfirmatorisch);
+  const best = D.vergleiche.filter(v => v.frage === "Sprache über die Quote hinaus").sort((a, b) => a.diff_log_loss - b.diff_log_loss)[0];
+  $("kacheln").innerHTML = [
+    [s0.kaempfe ?? "–", "Kämpfe mit Interviews beider Kämpfer (Paardesign)"],
+    [fmt(s0["favorit_gewinnt_%"], 1) + " %", "Kämpfe, die der Quoten-Favorit gewinnt (Stufe 0)"],
+    [`${konf.filter(h => h.urteil === "bestätigt").length} / ${konf.length}`, "konfirmatorische Tests bestätigt (nach Korrektur)"],
+    [best ? fmt(best.diff_log_loss, 4) : "–", best ? `bester Gewinn im Log-Loss über die Quote (${esc(best.vergleich.replace("Stufe ", "").replace(" vs. 0 Quote", ""))}, ${esc(best.variante)})` : "Methodenvergleich noch offen"],
+  ].map(([z, w]) => `<div class="kachel"><div class="zahl">${z}</div><div class="was">${w}</div></div>`).join("");
+
+  const hilft = D.vergleiche.filter(v => v.frage === "Sprache über die Quote hinaus" && v.signifikant && v.diff_log_loss < 0);
+  const bestaetigt = konf.filter(h => h.urteil === "bestätigt");
+  $("fazit").innerHTML = `Die Wettquote allein sagt den Sieger in ${fmt(s0["favorit_gewinnt_%"], 1)} % der Kämpfe richtig voraus.
+    ${bestaetigt.length ? `Bestätigt sind: ${bestaetigt.map(h => h.hypothese + " (" + name(h.merkmal) + ", " + h.variante + ")").join(", ")}.` :
+      "Keine der konfirmatorischen Hypothesen H1–H4 überlebt die Korrektur für Mehrfachtests."}
+    ${D.methoden.length ? (hilft.length ? `Verlässlich besser als die Quote allein sind: ${hilft.map(v => v.vergleich + " (" + v.variante + ")").join(", ")}.`
+      : "Keine Methode, von Wortlisten bis LLM, sagt den Sieg verlässlich besser voraus als die Quote allein: Alle Bootstrap-Intervalle des Log-Loss-Unterschieds enthalten die Null.") : ""}
+    ${(bestaetigt.length || hilft.length) ? "Die Sprache trägt also in Teilen Information über die Quote hinaus; wie robust das ist, zeigen Permutationstest und Fehleranalyse (siehe „Validität &amp; Tests“)."
+      : `Damit lautet die Antwort auf die Forschungsfrage: <b>Was Kämpfer im Interview sagen, enthält kaum Information über den Ausgang, die nicht schon in der Quote steckt.</b>
+    Das ist ein gültiges Nullergebnis, abgesichert durch Paardesign, Kreuzvalidierung, Bootstrap und Permutationstest (siehe „Validität &amp; Tests“).`}`;
+
+  $("trichter").innerHTML = tabelle(D.filter, [{ k: "schritt", t: "Schritt" }, { k: "kaempfe", t: "Kämpfe", zahl: true }, { k: "kaempfer", t: "Kämpfer", zahl: true }]);
+  $("ablauf").innerHTML = `<ol class="schritte">
+    <li><b>Projektauftrag:</b> Forschungsfrage, Hypothesen H1–H8 vorab festgelegt, Erfolgskriterium (Effekt + Vorhersage).</li>
+    <li><b>Datenbereitstellung:</b> Videos gesucht und von Hand geprüft, mit WhisperX transkribiert, Reporter und Kämpfer getrennt (κ 0,87),
+      mit UFCStats (Ergebnis, Runden) und Wettquoten verbunden, Leakage-Check (alle Videos vor dem Kampf).</li>
+    <li><b>Analyse:</b> Merkmale aus Wortlisten, Effekte bei gleicher Quote, Runde für Runde, Methodenleiter Stufe 0–4, Fightin' Words.</li>
+    <li><b>Nutzbarmachung:</b> diese Web-App, Paper, Präsentation.</li>
+    <li><b>Nutzung:</b> Grenzen und nächste Schritte (siehe Nachvollziehen).</li></ol>`;
+}
+
+// ======================= Ergebnisse =======================
+function zeichneErgebnisse() {
+  // Hypothesentabelle: pro Hypothese die Hauptzeilen
+  const H = D.hypothesen;
+  const haupt = H.filter(h => ["H1", "H2", "H3", "H4", "H5", "H6", "H7"].includes(h.hypothese));  // H3 kommt mit q aus 07
+  const zeilen = haupt.map(h => ({ ...h, art: h.konfirmatorisch ? "konfirmatorisch" : "explorativ" }));
+  D.vergleiche.filter(v => v.frage === "H8").forEach(v => zeilen.push({
+    hypothese: v.frage, merkmal: v.vergleich, variante: v.variante, zielgroesse: "Vorhersage (Log-Loss)",
+    b: v.diff_log_loss, ki_unten: v.ki_unten, ki_oben: v.ki_oben, p: v.p ?? null, q: null, art: "Vergleich",
+    urteil: v.signifikant ? (v.diff_log_loss < 0 ? "Hinweis (explorativ)" : "Hinweis, Gegenrichtung (explorativ)") : "kein Effekt",
+  }));
+  const ordnung = h => ["H1", "H2", "H3", "H4", "H5", "H6", "H7", "H8"].indexOf(h.hypothese) * 10 + (h.konfirmatorisch ? 0 : 1);
+  zeilen.sort((a, b) => ordnung(a) - ordnung(b));
+  $("hyp_tabelle").innerHTML = `<div class="scroll">` + tabelle(zeilen, [
+    { k: "hypothese", t: "" }, { k: "merkmal", t: "Merkmal / Vergleich", f: m => esc(name(m)) }, { k: "variante", t: "Text" },
+    { k: "zielgroesse", t: "Zielgröße" }, { k: "b", t: "Koeffizient", zahl: true, f: v => fmt(v, 3) },
+    { k: "ki_unten", t: "95-%-KI", zahl: true, f: (v, z) => `${fmt(v, 3)} … ${fmt(z.ki_oben, 3)}` },
+    { k: "p", t: "p", zahl: true, f: pfmt }, { k: "q", t: "q (BH)", zahl: true, f: pfmt }, { k: "urteil", t: "Urteil", f: urteilBadge },
+  ]) + `</div><p class="hinweis">Koeffizient: Sieg = Logit pro Standardabweichung; H4 = Änderung pro Runde in Treffern pro Minute; H3/H8 = Unterschied im Log-Loss (negativ = besser).</p>`;
+
+  // Forest-Plot
+  const sieg = H.filter(h => h.zielgroesse === "Sieg");
+  const merkmale = [...new Set(sieg.map(h => h.merkmal))];
+  const farbe = { "ganzes Interview": "var(--s1)", "erste Antwort": "var(--s2)" };
+  forestPlot($("forest"), merkmale.map(m => ({
+    label: `${sieg.find(h => h.merkmal === m).hypothese} · ${name(m)}`,
+    gruppen: ["ganzes Interview", "erste Antwort"].map(v => {
+      const h = sieg.find(z => z.merkmal === m && z.variante === v); if (!h) return {};
+      return { wert: Math.exp(h.b), unten: Math.exp(h.ki_unten), oben: Math.exp(h.ki_oben), farbe: farbe[v],
+        tip: `<b>${name(m)}</b> · ${v}<br>Odds Ratio ${fmt(Math.exp(h.b))} (${fmt(Math.exp(h.ki_unten))} … ${fmt(Math.exp(h.ki_oben))})<br>Bootstrap-b: ${fmt(h.boot_unten, 2)} … ${fmt(h.boot_oben, 2)}<br>p = ${pfmt(h.p)}` };
+    }),
+  })), { null: 1, log: true, ticks: [0.5, 0.67, 0.8, 1, 1.25, 1.5, 2] });
+
+  // Runden
+  const rm = [...new Set(D.runden.map(r => r.merkmal))];
+  $("runden_merkmal").innerHTML = rm.map(m => `<option value="${m}">${name(m)}</option>`).join("");
+  const zeichneRunden = () => {
+    const m = $("runden_merkmal").value, v = $("runden_variante").value;
+    const r = D.runden.filter(z => z.merkmal === m && z.variante === v);
+    forestPlot($("runden_chart"), r.map(z => ({
+      label: `Runde ${z.runde} (${z.kaempfe} Kämpfe)`,
+      gruppen: [{ wert: z.b, unten: z.ki_unten, oben: z.ki_oben, farbe: v === "erste Antwort" ? "var(--s2)" : "var(--s1)",
+        tip: `Runde ${z.runde}: ${fmt(z.b, 2)} Treffer/min (${fmt(z.ki_unten, 2)} … ${fmt(z.ki_oben, 2)}), p = ${pfmt(z.p)}` }],
+    })), { null: 0, ticks: [-1.5, -1, -0.5, 0, 0.5, 1, 1.5, 2], tickNk: 1, links: 170 });
+    const t = D.runden_trend.filter(z => z.merkmal === m && z.variante === v);
+    $("runden_trend").innerHTML = tabelle(t, [
+      { k: "b_runde1", t: "Effekt Runde 1", zahl: true, f: x => fmt(x, 2) }, { k: "b_trend", t: "Änderung pro Runde (Trend)", zahl: true, f: x => fmt(x, 2) },
+      { k: "ki_unten", t: "95-%-KI Trend", zahl: true, f: (x, z) => `${fmt(x, 2)} … ${fmt(z.ki_oben, 2)}` }, { k: "p", t: "p Trend", zahl: true, f: pfmt },
+      { k: "b_gesamt", t: "Effekt ganzer Kampf", zahl: true, f: x => fmt(x, 2) }, { k: "p_gesamt", t: "p ganzer Kampf", zahl: true, f: pfmt }]);
+    const rb = (D.runden_robustheit || []).filter(z => z.merkmal === m && z.variante === v);
+    $("runden_robust").innerHTML = rb.length ? tabelle(rb, [
+      { k: "pruefung", t: "Prüfung" }, { k: "b_trend", t: "Änderung pro Runde", zahl: true, f: x => fmt(x, 2) },
+      { k: "ki_unten", t: "95-%-KI", zahl: true, f: (x, z) => `${fmt(x, 2)} … ${fmt(z.ki_oben, 2)}` },
+      { k: "p", t: "p", zahl: true, f: pfmt }, { k: "zeilen", t: "Runden", zahl: true }]) : "";
+  };
+  $("runden_merkmal").onchange = $("runden_variante").onchange = zeichneRunden;
+  zeichneRunden();
+
+  // Methodenvergleich
+  $("methoden_tabelle").innerHTML = tabelle(D.methoden, [
+    { k: "stufe", t: "Stufe" }, { k: "variante", t: "Text" }, { k: "log_loss", t: "Log-Loss", zahl: true, f: x => fmt(x, 4) },
+    { k: "auc", t: "AUC", zahl: true, f: x => fmt(x, 3) }, { k: "treffer_%", t: "Treffer %", zahl: true, f: x => fmt(x, 1) },
+    { k: "sekunden_pro_kaempfer", t: "Sekunden pro Text", zahl: true, f: x => fmt(x, 3) }], { leer: "Methodenvergleich läuft noch (07_methodenvergleich.py)." });
+  if (D.vergleiche.length) forestPlot($("vergleich_chart"), D.vergleiche.map(v => ({
+    label: `${v.frage === "Sprache über die Quote hinaus" ? "" : v.frage + ": "}${v.vergleich.replace("Stufe ", "")}${v.variante === "beide" ? "" : " · " + v.variante}`,
+    gruppen: [{ wert: v.diff_log_loss, unten: v.ki_unten, oben: v.ki_oben, farbe: v.variante === "erste Antwort" ? "var(--s2)" : v.variante === "beide" ? "var(--s7)" : "var(--s1)",
+      tip: `${esc(v.vergleich)} · ${v.variante}<br>Δ Log-Loss ${fmt(v.diff_log_loss, 4)} (${fmt(v.ki_unten, 4)} … ${fmt(v.ki_oben, 4)})` }],
+  })), { null: 0, ticks: [-0.06, -0.04, -0.02, 0, 0.02, 0.04, 0.06], tickNk: 2, links: 380, zeilenHoehe: 26,
+    unten: "Blau: ganzes Interview · Orange: erste Antwort · Violett: H3 (erste Antwort minus ganzes Interview)" });
+
+  // Fightin' Words
+  const vg = [...new Set(D.fightin_words.map(f => f.vergleich))];
+  $("fw_vergleich").innerHTML = vg.map(v => `<option>${v}</option>`).join("");
+  const zeichneFW = () => {
+    const f = D.fightin_words.filter(z => z.vergleich === $("fw_vergleich").value && z.variante === $("fw_variante").value);
+    const [g1, g2] = $("fw_vergleich").value.startsWith("Sieger") ? ["Sieger", "Verlierer"] : ["besser als erwartet", "schlechter als erwartet"];
+    const top = [...f].sort((a, b) => b.z - a.z).slice(0, 20), unten = [...f].sort((a, b) => a.z - b.z).slice(0, 20);
+    const n1 = f[0]?.kaempfer_1, n2 = f[0]?.kaempfer_2;
+    balken($("fw_links"), top.map(z => ({ label: z.wort, wert: z.z, farbe: "var(--s1)", tip: `<b>${esc(z.wort)}</b>: z = ${fmt(z.z)}<br>${z.anzahl_1}× bei ${g1}, ${z.anzahl_2}× bei ${g2}` })), { titel: `typisch für ${g1} (${n1})`, nk: 1 });
+    balken($("fw_rechts"), unten.map(z => ({ label: z.wort, wert: -z.z, farbe: "var(--s2)", tip: `<b>${esc(z.wort)}</b>: z = ${fmt(z.z)}<br>${z.anzahl_1}× bei ${g1}, ${z.anzahl_2}× bei ${g2}` })), { titel: `typisch für ${g2} (${n2})`, nk: 1 });
+  };
+  $("fw_vergleich").onchange = $("fw_variante").onchange = zeichneFW;
+  zeichneFW();
+}
+
+// ======================= Methoden =======================
+function zeichneMethoden() {
+  const llm = D.llm_pruefung || {};
+  $("methoden_text").innerHTML = `
+  <div class="karte"><b>Paardesign: der Kern jeder Auswertung.</b> Pro Kampf haben wir beide Kämpfer. Wir machen daraus eine Zeile pro Kampf:
+    A = rote Ecke, B = blaue Ecke, Zielgröße „gewinnt A?“, und jedes Sprachmerkmal als <i>Differenz A minus B</i>.
+    Dazu kommt die Siegwahrscheinlichkeit von A laut Wettquote (ohne Buchmacher-Marge) als Logit.<br><br>
+    <span class="formel">P(A gewinnt) = σ( b<sub>Quote</sub> · logit(p<sub>A</sub>) + b<sub>Merkmal</sub> · (Merkmal<sub>A</sub> − Merkmal<sub>B</sub>) )</span><br><br>
+    Ohne Achsenabschnitt ist das Modell symmetrisch: Tauscht man die Ecken, drehen sich alle Vorzeichen, die Vorhersage bleibt gleich.
+    Event, Gewichtsklasse, Kanal und Interviewstil sind für beide gleich und fallen durch die Differenz heraus. Merkmale werden durch ihre
+    Standardabweichung geteilt, ein Koeffizient heißt also: „A hat eine Standardabweichung mehr als B“.</div>
+
+  <h3>Die Methodenleiter (Regeln → trainiertes Modell → Embeddings → LLM)</h3>
+  ${tabelle([
+    { s: "0 Quote", was: "Nur die Wettquote, logistische Regression.", warum: "Die Basis, die jede Sprachmethode schlagen muss.", grenze: "–" },
+    { s: "1 Wortlisten", was: "Eigene Listen für Gewissheit, Hedges, Zukunft, Finish, Ich/Wir/Gegner (Gazetteer mit Gegnername), dazu VADER (Stimmung pro Satz) und NRC (8 Emotionen). Treffer pro 100 Wörter, Lemmatisierung mit spaCy, Verneinung („not sure“) wird nicht gezählt.", warum: "Erklärbar und am Text zeigbar (Hervorhebung unter „Daten“).", grenze: "Wortlisten kennen Wörter, nicht was der Satz über sie sagt; Ironie und Trash Talk." },
+    { s: "2 TF-IDF", was: "Alle Wörter und Wortpaare (min. 5 Dokumente, max. 20 000), gewichtet nach TF-IDF; Vektor A minus Vektor B; logistische Regression mit L2.", warum: "Findet Muster, an die wir nicht gedacht haben.", grenze: "Viele Merkmale für 275 Kämpfe: Überanpassung, nur durch Regularisierung gebremst." },
+    { s: "3 Embeddings", was: "nomic-embed-text (Ollama), 768 Zahlen pro Text; lange Texte in 250-Wort-Stücken, Mittelwert.", warum: "Bedeutung statt Wortform: „I'm gonna finish him“ ≈ „he won't see round two“.", grenze: "Schwer erklärbar; das Embedding misst alles (Thema, Akzent, Stil), nicht nur Zuversicht." },
+    { s: "4 LLM", was: `qwen3.5:9b über Ollama, zero-shot, temperature 0, Thinking aus, JSON-Schema mit Enum (low/medium/high/unclear) für Zuversicht und (tense/relaxed/neutral/unclear) für Gemütslage, eine Begründung pro Text.`, warum: "Liest den ganzen Kontext wie ein Mensch; direkt mit unseren Labels vergleichbar (H8).", grenze: `Kann sicher klingend falsch liegen; nur ein Modell und ein Prompt. Median ${fmt(llm.sekunden_interview, 1)} s pro Interview.` },
+  ], [{ k: "s", t: "Stufe" }, { k: "was", t: "Was" }, { k: "warum", t: "Wozu" }, { k: "grenze", t: "Grenze" }])}
+
+  <h3>Statistik und Tests</h3>
+  ${tabelle([
+    { m: "Logistische Regression mit Quote", w: "Effekt eines Merkmals bei gleicher Quote (H1, H2, H5–H7). Wald-Konfidenzintervall aus statsmodels." },
+    { m: "Bootstrap (1000×)", w: "Kämpfe mit Zurücklegen ziehen, neu schätzen: Intervall ohne Verteilungsannahme. Auch für die Log-Loss-Differenzen im Methodenvergleich." },
+    { m: "Benjamini-Hochberg", w: "Korrektur für Mehrfachtests über die konfirmatorischen Tests H1, H2 (je erste Antwort und ganzes Interview) und H4 (Gewissheit, Hedges). Ergebnis: q-Wert." },
+    { m: "Lineare Regression pro Runde (H4)", w: "Strike-Differenz der Runde ~ Quote + Merkmal; Trend über Runde 1–3 mit Wechselwirkung Merkmal × Runde, Standardfehler geclustert nach Kampf." },
+    { m: "Wiederholte Kreuzvalidierung", w: "10 × 5 Folds, für alle Stufen und Textvarianten dieselben. Regularisierungsstärke per innerer Kreuzvalidierung, TF-IDF nur auf Trainingstexten gelernt (kein Leakage)." },
+    { m: "Log-Loss / AUC", w: "Log-Loss bestraft falsche und zu selbstsichere Wahrscheinlichkeiten (Hauptmaß). AUC: Wie gut trennt das Modell Sieger und Verlierer (0,5 = Zufall)." },
+    { m: "Permutationstest (200×)", w: "Sprachmerkmale zufällig zwischen Kämpfen mischen. Ist die echte Verbesserung größer als fast alle gemischten?" },
+    { m: "Cohens Kappa", w: "Übereinstimmung zweier Labeler, um Zufallstreffer bereinigt (Sprechertrennung, Zuversicht, LLM vs. Mensch)." },
+    { m: "Fightin' Words", w: "Log-Odds-Ratio mit informativem Dirichlet-Prior (Monroe et al. 2008): typische Wörter je Gruppe, robust gegen seltene Wörter." },
+  ], [{ k: "m", t: "Verfahren" }, { k: "w", t: "Wofür und wie" }])}`;
+
+  const listen = Object.keys(D.lexika || {}).filter(k => k !== "nrc");
+  $("lex_auswahl").innerHTML = listen.map(l => `<option value="${l}">${name(l)}</option>`).join("");
+  const zeichneLex = () => {
+    const l = $("lex_auswahl").value;
+    $("lex_woerter").innerHTML = `<b>Ausdrücke in der Liste</b><p>${(D.lexika[l] || []).map(w => `<span class="badge">${esc(w)}</span>`).join(" ")}</p>`;
+    const h = D.lexikon_haeufigkeit.filter(z => z.wortliste === l).slice(0, 15);
+    balken($("lex_treffer"), h.map(z => ({ label: z.ausdruck, wert: z.treffer, farbe: "var(--s1)", tip: `${esc(z.ausdruck)}: ${z.treffer} Treffer in allen Interviews` })), { titel: "häufigste Treffer (ganze Interviews)", nk: 0 });
+  };
+  $("lex_auswahl").onchange = zeichneLex;
+  zeichneLex();
+}
+
+// ======================= Validität =======================
+function zeichneValiditaet() {
+  $("v_sprecher").innerHTML = tabelle(D.sprechertrennung, [{ k: "vergleich", t: "Vergleich" }, { k: "gleich_%", t: "gleich %", zahl: true, f: x => fmt(x, 1) }, { k: "kappa", t: "Kappa", zahl: true, f: x => fmt(x, 2) }]);
+
+  const L = D.labels;
+  if (!L) $("v_labels").innerHTML = `<p class="hinweis">Noch keine Labels. Beide labeln die 50 Antworten mit <code>python 03_analyse/labeln/server.py</code>, danach <code>python 03_analyse/labeln/auswertung.py</code> und <code>bau_webapp.py</code>.</p>`;
+  else $("v_labels").innerHTML = `<p class="hinweis">Stand: MO ${L.stand.MO} / Jonas ${L.stand.Jonas} von ${L.stand.stichprobe} gelabelt.</p>` +
+    tabelle(L.vergleiche, [{ k: "vergleich", t: "Vergleich" }, { k: "faelle", t: "Fälle", zahl: true }, { k: "gleich_%", t: "gleich %", zahl: true, f: x => fmt(x, 1) },
+      { k: "kappa", t: "Kappa", zahl: true, f: x => fmt(x, 2) }, { k: "status", t: "Status" }]) +
+    L.vergleiche.filter(v => v.tabelle).map(v => {
+      // Kreuztabelle: Zeilen = erster Name, Spalten = zweiter Name
+      const stufen = ["hoch", "mittel", "niedrig", "unklar"], [a, b] = v.vergleich.split(" vs. ");
+      return `<details><summary>Kreuztabelle ${esc(v.vergleich)}</summary>` + tabelle(stufen.map(z => ({ z, ...Object.fromEntries(stufen.map(s => [s, (v.tabelle[s] || {})[z] || 0])) })),
+        [{ k: "z", t: `${esc(a)} ↓ / ${esc(b)} →` }, ...stufen.map(s => ({ k: s, t: s, zahl: true, f: (x, zeile) => zeile.z === s ? `<b>${x}</b>` : x }))]) + `</details>`;
+    }).join("") + `<p class="hinweis">Kappa nach Landis &amp; Koch: 0,21–0,40 ausreichend, 0,41–0,60 mittelmäßig, 0,61–0,80 erheblich, ab 0,81 fast vollständig.</p>`;
+
+  const P = D.llm_pruefung;
+  $("v_llm").innerHTML = !P ? `<p class="hinweis">LLM-Lauf noch nicht fertig.</p>` : tabelle([
+    { k: "Aufrufe insgesamt", w: P.aufrufe }, { k: "Antwort erfüllt das JSON-Schema", w: fmt(P["schema_ok_%"], 1) + " %" },
+    { k: "„unclear“ vergeben", w: fmt(P["unclear_%"], 1) + " %" },
+    { k: `Gleiches Label in 3 Läufen (${P.determinismus_faelle} Antworten)`, w: fmt(P["determinismus_gleich_%"], 1) + " %" },
+    { k: "Median Sekunden: erste Antwort / Interview", w: `${fmt(P.sekunden_antwort, 1)} / ${fmt(P.sekunden_interview, 1)}` },
+    { k: "Verteilung erste Antwort", w: Object.entries(P.verteilung.antwort).map(([a, b]) => `${a}: ${b}`).join(", ") },
+    { k: "Verteilung ganzes Interview", w: Object.entries(P.verteilung.interview).map(([a, b]) => `${a}: ${b}`).join(", ") },
+  ], [{ k: "k", t: "Prüfung" }, { k: "w", t: "Ergebnis" }]) + `<p class="hinweis">Das Schema legt die Form fest, nicht ob das Label stimmt. Ob es stimmt, zeigt nur der Vergleich mit unseren Labels (Abschnitt 2).</p>`;
+
+  $("v_perm").innerHTML = "";
+  D.permutation.forEach(p => {
+    const div = document.createElement("div"); $("v_perm").appendChild(div);
+    const werte = JSON.parse(p.verteilung), min = Math.min(...werte, p.verbesserung_echt), max = Math.max(...werte, p.verbesserung_echt);
+    const kaesten = 24, breite = 460, hoehe = 150, stufe = (max - min) / kaesten || 1e-9;
+    const zaehl = Array(kaesten + 1).fill(0); werte.forEach(w => zaehl[Math.floor((w - min) / stufe)]++);
+    const x = v => 20 + (v - min) / (max - min || 1) * (breite - 40), hmax = Math.max(...zaehl);
+    let s = `<b>${esc(p.stufe)} · ${esc(p.variante)}</b> <span class="hinweis">p = ${pfmt(p.p)}</span><svg width="${breite}" height="${hoehe + 24}">`;
+    zaehl.forEach((z, i) => { const h = z / hmax * (hoehe - 20); s += `<rect x="${x(min + i * stufe) + 1}" y="${hoehe - h}" width="${Math.max((breite - 40) / (kaesten + 1) - 2, 1)}" height="${h}" rx="2" fill="var(--neutral)" opacity="0.6" data-tip="${z} Permutationen"/>`; });
+    s += `<line x1="${x(p.verbesserung_echt)}" x2="${x(p.verbesserung_echt)}" y1="10" y2="${hoehe}" stroke="var(--s1)" stroke-width="2" data-tip="echte Verbesserung: ${fmt(p.verbesserung_echt, 4)}"/>
+      <text x="${x(p.verbesserung_echt) + 4}" y="20" style="fill:var(--text)">echt</text>
+      <line class="achse" x1="20" x2="${breite - 20}" y1="${hoehe}" y2="${hoehe}"/>
+      <text x="20" y="${hoehe + 16}">${fmt(min, 3)}</text><text x="${breite - 20}" y="${hoehe + 16}" text-anchor="end">${fmt(max, 3)}</text></svg>`;
+    div.innerHTML = s; tipsAktivieren(div);
+  });
+  if (!D.permutation.length) $("v_perm").innerHTML = `<p class="hinweis">Permutationstest noch nicht gelaufen (08_validitaet.py).</p>`;
+
+  const lk = D.lexikon_kappa || {};
+  const jaMo = Object.fromEntries((lk.pro_ausdruck || []).map(z => [z.wortliste + "|" + z.ausdruck, z]));
+  $("v_lex_kappa").innerHTML = (lk.kappa != null ? `<p>Übereinstimmung Jonas – ${esc(lk.name)}: <b>${fmt(lk.uebereinstimmung * 100, 0)} %</b>, κ = <b>${fmt(lk.kappa, 2)}</b> (${lk.fundstellen} Fundstellen).
+      Allein würden beide bei ${lk.entscheidung_verschieden.length} von ${(lk.pro_ausdruck || []).length} Ausdrücken anders entscheiden, deshalb zählen beide Urteile zusammen.</p>` : "") +
+    (D.lexikon_praezision.length ? `<div class="scroll">${tabelle(D.lexikon_praezision.map(z => ({ ...z, ...(jaMo[z.wortliste + "|" + z.ausdruck] || {}) })), [
+      { k: "wortliste", t: "Liste", f: name }, { k: "ausdruck", t: "Ausdruck" },
+      { k: "ja_jonas", t: "ja Jonas (von 10)", zahl: true }, { k: "ja_zweite", t: `ja ${esc(lk.name || "zweite Person")} (von 10)`, zahl: true },
+      { k: "sum", t: "ja gesamt", zahl: true, f: (x, z) => `${x} / ${z.size}` },
+      { k: "behalten", t: "Entscheidung", f: x => x ? `<span class="badge ja">bleibt</span>` : `<span class="badge nein">gestrichen</span>` }])}</div>` : "");
+  const geprueft = D.lexikon_pruefung.filter(z => z.geprueft > 0);
+  $("v_lexikon").innerHTML = (geprueft.length ? tabelle(D.lexikon_pruefung, [{ k: "wortliste", t: "Wortliste", f: name }, { k: "geprueft", t: "geprüft", zahl: true }, { k: "richtig_prozent", t: "richtig %", zahl: true, f: x => fmt(x, 0) }])
+    : `<p class="hinweis">Noch nicht von Hand geprüft: in <code>03_analyse/ergebnisse/lexikon_stichprobe.csv</code> die Spalte „korrekt“ mit ja/nein füllen, dann 08_validitaet.py und bau_webapp.py.</p>`) +
+    `<details><summary>Stichprobe ansehen (${D.lexikon_stichprobe.length} Treffer)</summary><div class="scroll">${tabelle(D.lexikon_stichprobe, [
+      { k: "wortliste", t: "Liste", f: name }, { k: "treffer", t: "Treffer" }, { k: "kontext", t: "Kontext", f: (k, z) => esc(k).replace(new RegExp(`\\b(${z.treffer.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})\\b`, "i"), "<b>$1</b>") }, { k: "korrekt", t: "korrekt?" }])}</div></details>`;
+
+  $("v_fehlertypen").innerHTML = tabelle(D.fehlertypen, [{ k: "merkmal", t: "Merkmal" }, { k: "anteil_fehler_%", t: "unter Fehlern %", zahl: true, f: x => fmt(x, 0) },
+    { k: "anteil_alle_%", t: "unter allen Kämpfen %", zahl: true, f: x => fmt(x, 0) }, { k: "faktor", t: "Faktor", zahl: true, f: x => fmt(x, 2) }], { leer: "Fehleranalyse noch nicht gelaufen (08_validitaet.py)." });
+  $("v_fehlertypen_hand").innerHTML = (D.fehlertypen_hand || []).length ? tabelle(D.fehlertypen_hand, [{ k: "fehlertyp", t: "Fehlertyp" },
+    { k: "kaempfe", t: "Kämpfe", zahl: true }, { k: "anteil_%", t: "Anteil %", zahl: true, f: x => fmt(x, 0) }])
+    : `<p class="hinweis">Noch nicht von Hand eingeordnet.</p>`;
+  const methoden = [...new Set(D.fehleranalyse.map(f => f.methode + " | " + f.variante))];
+  $("fehler_methode").innerHTML = methoden.map(m => `<option>${m}</option>`).join("");
+  const zeichneFehler = () => {
+    const [m, v] = $("fehler_methode").value.split(" | ");
+    $("v_fehler").innerHTML = `<div class="scroll">` + tabelle(D.fehleranalyse.filter(f => f.methode === m && f.variante === v), [
+      { k: "kaempfer_a", t: "A (rot)", f: (a, z) => `${esc(a)}${z.a_gewinnt ? " 🏆" : ""}` }, { k: "kaempfer_b", t: "B (blau)", f: (b, z) => `${esc(b)}${z.a_gewinnt ? "" : " 🏆"}` },
+      { k: "p_quote_a", t: "P(A) Quote", zahl: true, f: x => fmt(x, 2) }, { k: "p_methode_a", t: "P(A) Methode", zahl: true, f: x => fmt(x, 2) },
+      { k: "tags", t: "Merkmale", f: t => (t || "").split("; ").filter(Boolean).map(x => `<span class="badge">${esc(x)}</span>`).join(" ") },
+      { k: "fehlertyp", t: "Fehlertyp (von Hand)", f: t => esc(t || "–") },
+      { k: "antwort_a", t: "erste Antwort A", f: t => `<span class="hinweis">${esc(t)}</span>` }, { k: "antwort_b", t: "erste Antwort B", f: t => `<span class="hinweis">${esc(t)}</span>` }]) + `</div>`;
+  };
+  $("fehler_methode").onchange = zeichneFehler;
+  if (methoden.length) zeichneFehler();
+}
+
+// ======================= Daten =======================
+const SPALTEN_DATEN = [
+  { k: "kaempfer", t: "Kämpfer" }, { k: "gegner", t: "Gegner" }, { k: "date", t: "Datum" },
+  { k: "p_quote", t: "P(Sieg) Quote", zahl: true, f: x => fmt(x, 2) },
+  { k: "sieg", t: "Ergebnis", f: s => s === 1 ? `<span class="badge ja">Sieg</span>` : s === 0 ? `<span class="badge nein">Niederlage</span>` : "–" },
+  { k: "methode", t: "Methode" }, { k: "woerter_interview", t: "Wörter", zahl: true },
+  { k: "interview_gewissheit", t: "Gewissheit /100", zahl: true, f: x => fmt(x, 2) }, { k: "interview_hedges", t: "Hedges /100", zahl: true, f: x => fmt(x, 2) },
+  { k: "interview_llm_label", t: "LLM Interview" },
+];
+let gefiltert = [];
+function zeichneDaten() {
+  const filtere = () => {
+    const q = $("suche").value.toLowerCase(), s = $("filter_sieg").value, f = $("filter_fav").value;
+    gefiltert = D.kaempfer.filter(k => (!q || `${k.kaempfer} ${k.gegner} ${k.event_name}`.toLowerCase().includes(q)) &&
+      (s === "" || String(k.sieg) === s) && (f === "" || String(k.favorit ? 1 : 0) === f));
+    $("anzahl").textContent = `${gefiltert.length} von ${D.kaempfer.length}`;
+    $("daten_tabelle").innerHTML = tabelle(gefiltert.slice(0, 600), SPALTEN_DATEN, { klick: true });
+  };
+  $("suche").oninput = $("filter_sieg").onchange = $("filter_fav").onchange = filtere;
+  $("daten_tabelle").onclick = e => { const tr = e.target.closest("tr[data-i]"); if (tr) zeigeDetail(gefiltert[+tr.dataset.i]); };
+  filtere();
+}
+
+function hebeHervor(text, k) {
+  // nur zur Anzeige: einfache Wortgrenzen-Suche, ohne Verneinungsregel und Lemmatisierung des Skripts
+  const L = D.lexika || {}; let h = esc(text);
+  const gegner = (k.gegner || "").split(" ").filter(w => w.length > 2);
+  const muster = [["gewissheit", L.gewissheit || []], ["hedges", L.hedges || []], ["gegner", gegner]];
+  muster.forEach(([klasse, woerter]) => {
+    if (!woerter.length) return;
+    const re = new RegExp(`\\b(${woerter.map(w => esc(w).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).sort((a, b) => b.length - a.length).join("|")})\\b(?![^<]*>)`, "gi");
+    h = h.replace(re, `<mark class="${klasse}">$1</mark>`);
+  });
+  return h;
+}
+
+function zeigeDetail(k) {
+  const merk = ["gewissheit", "hedges", "zukunft", "finish", "gegner_anteil", "ich", "vader", "nrc_fear", "nrc_joy", "nrc_anger"];
+  const mittel = m => D.kaempfer.reduce((s, z) => s + (z[m] || 0), 0) / D.kaempfer.length;
+  $("detail").innerHTML = `<h3>${esc(k.kaempfer)} gegen ${esc(k.gegner)}</h3>
+    <p class="hinweis">${esc(k.event_name)} · ${esc(k.date)} · ${esc(k.gewichtsklasse)} · ${esc(k.methode)} in Runde ${k.letzte_runde} ·
+      Quote ${k.quote_us > 0 ? "+" : ""}${k.quote_us} (P = ${fmt(k.p_quote, 2)}) · ${k.sieg === 1 ? "Sieg" : "Niederlage"} ·
+      Video <a href="https://www.youtube.com/watch?v=${esc(k.video_id)}" target="_blank" rel="noopener">${esc(k.video_id)}</a> (${esc(k.kanal)}, ${k.tage_vorher} Tage vorher)</p>
+    <div class="zwei"><div>${tabelle(merk.map(m => ({ m, a: k["antwort_" + m], i: k["interview_" + m], d: mittel("interview_" + m) })),
+      [{ k: "m", t: "Merkmal (pro 100 Wörter)", f: name }, { k: "a", t: "erste Antwort", zahl: true, f: x => fmt(x, 2) }, { k: "i", t: "ganzes Interview", zahl: true, f: x => fmt(x, 2) }, { k: "d", t: "Ø alle Interviews", zahl: true, f: x => fmt(x, 2) }])}</div>
+    <div class="karte"><b>LLM, erste Antwort:</b> ${esc(k.antwort_llm_label ?? "–")}<br><span class="hinweis">${esc(D.llm_gruende[k.fall + "|antwort"] || "")}</span><br><br>
+      <b>LLM, ganzes Interview:</b> ${esc(k.interview_llm_label ?? "–")}<br><span class="hinweis">${esc(D.llm_gruende[k.fall + "|interview"] || "")}</span></div></div>
+    <div class="legende"><span><i style="background:color-mix(in srgb, var(--s1) 40%, transparent)"></i>Gewissheit</span><span><i style="background:color-mix(in srgb, var(--s2) 40%, transparent)"></i>Hedges</span><span><i style="background:color-mix(in srgb, var(--s7) 40%, transparent)"></i>Gegnername</span></div>
+    <p><b>Erste Frage${k.standardfrage ? " (Standardfrage)" : ""}:</b> <i>${esc(k.erste_frage)}</i></p>
+    <b>Erste Antwort</b><div class="text">${hebeHervor(k.text_erste_antwort || "", k)}</div>
+    <b style="display:block;margin-top:12px">Ganzes Interview (nur Kämpfer)</b><div class="text">${hebeHervor(k.text_interview || "", k)}</div>`;
+  $("detail").scrollIntoView({ behavior: "smooth" });
+}
+
+// ======================= Nachvollziehen =======================
+function zeichneNachvollziehen() {
+  const schritte = [
+    ["02_datenbereitstellung/video_suche.py", "Videos zu jedem Kampf suchen", "Kaggle (UFCStats, Quoten), YouTube", "video_zuordnung.csv"],
+    ["02_datenbereitstellung/annotation/video-check/", "Jede Zuordnung von Hand prüfen (Video-Check), Dolmetscher ausschließen", "video_zuordnung.csv", "pruefung_MO.json"],
+    ["02_datenbereitstellung/sprechertrennung/uebereinstimmung.ipynb", "Wie einig sind sich zwei Menschen beim Sprecher-Labeln? (Messlatte)", "Label-Tool", "κ 0,92"],
+    ["02_datenbereitstellung/sprechertrennung/whisper_test.py", "WhisperX + pyannote gegen unsere Labels testen", "10 Videos", "κ 0,87"],
+    ["02_datenbereitstellung/sprechertrennung/transkribieren.py", "Alle geprüften Interviews transkribieren, Rollen automatisch", "Audio", "transkripte_final.json"],
+    ["02_datenbereitstellung/sprechertrennung/pruefliste.py, korrektur.py", "Auffällige Transkripte prüfen und korrigieren", "Transkripte", "korrektur_protokoll.csv"],
+    ["02_datenbereitstellung/analysetabelle.ipynb", "Join Interview ↔ Ergebnis ↔ Runden ↔ Quote, erste Antwort, Leakage-Check, EDA", "alles oben", "analysetabelle.csv, runden_lang.csv, filter.csv"],
+    ["03_analyse/01_merkmale.py", "Stufe 1: Wortlisten, VADER, NRC pro 100 Wörter", "analysetabelle.csv", "merkmale.csv, lexikon_*.csv"],
+    ["03_analyse/02_effekte.py", "Stufe 0 und Effekte bei gleicher Quote (H1, H2, H5–H7), Bootstrap", "merkmale.csv", "effekte.csv, stufe0.csv"],
+    ["03_analyse/03_runden.py", "H4 Runde für Runde (Strike-Differenz pro Minute), Robustheit", "runden_lang.csv", "runden.csv, runden_trend.csv, runden_robustheit.csv"],
+    ["03_analyse/labeln/stichprobe.py, server.py", "50 erste Antworten blind auf Zuversicht labeln (beide)", "analysetabelle.csv", "labels_MO.json, labels_Jonas.json"],
+    ["03_analyse/04_llm.py", "Stufe 4: LLM bewertet Zuversicht und Gemütslage", "analysetabelle.csv", "llm.csv, llm_roh.jsonl"],
+    ["03_analyse/05_embeddings.py", "Stufe 3: Embeddings", "analysetabelle.csv", "embeddings_*.npy"],
+    ["03_analyse/06_fightin_words.py", "Typische Wörter je Gruppe", "analysetabelle.csv", "fightin_words.csv"],
+    ["03_analyse/07_methodenvergleich.py", "Stufe 0–4 in der Kreuzvalidierung, H3, H8, Benjamini-Hochberg über H1–H4", "alles aus 01–05", "methodenvergleich.csv, vergleiche.csv, hypothesen.csv"],
+    ["03_analyse/08_validitaet.py", "Permutationstest, Fehleranalyse, LLM-Prüfung, Wortlisten-Prüfung", "alles oben", "permutation.csv, fehleranalyse.csv, …"],
+    ["03_analyse/labeln/auswertung.py", "Kappa Mensch–Mensch und LLM–Mensch", "Labels, llm_roh.jsonl", "labels_uebereinstimmung.json"],
+    ["04_nutzbarmachung/webapp/bau_webapp.py", "Diese Seite mit Daten füllen", "ergebnisse/", "daten.js"],
+  ];
+  $("nachvollziehen_text").innerHTML = `
+    <div class="karte">Alle Skripte laufen aus dem Repo-Hauptordner mit <code>python &lt;pfad&gt;</code> in der Umgebung aus der README.
+      Jedes Skript beschreibt oben in Kommentaren, was es liest, rechnet und schreibt. Zufall ist überall fest (seed), die Ergebnisse sind reproduzierbar.</div>
+    <h3>Reihenfolge</h3>
+    ${tabelle(schritte.map(([s, w, e, a], i) => ({ n: i + 1, s, w, e, a })), [{ k: "n", t: "#", zahl: true }, { k: "s", t: "Skript", f: s => `<code>${esc(s)}</code>` }, { k: "w", t: "Was passiert" }, { k: "e", t: "liest" }, { k: "a", t: "schreibt" }])}
+    <h3>Entscheidungen, die man kennen sollte</h3>
+    <ul>
+      <li><b>Scope erweitert:</b> statt nur Las Vegas alle Kämpfe mit Quote 2016–2026, bei denen beide Kämpfer ein geprüftes Interview haben. Mehr Daten, gleiche Methode.</li>
+      <li><b>Erste Antwort</b> = Antwort auf die erste echte Reporterfrage (mind. 4 Wörter), egal wie formuliert. Nur bei einem Teil war es wörtlich „How are you feeling?“ (Spalte <code>standardfrage</code>).</li>
+      <li><b>Quote ohne Marge:</b> beide Siegwahrscheinlichkeiten eines Kampfes auf Summe 1 normiert.</li>
+      <li><b>Regularisierung:</b> In der Kreuzvalidierung wird die Quote mit 10 multipliziert, damit die L2-Strafe sie kaum trifft. Gebremst werden nur die Sprachmerkmale.</li>
+      <li><b>Konfirmatorisch vs. explorativ:</b> nur H1–H4 werden für Mehrfachtests korrigiert; alles andere ist als Hinweis zu lesen.</li>
+      <li><b>Runden:</b> spätere Runden nur bei Kämpfen, die so lange gehen. Der Trend über die Runden vergleicht also teils verschiedene Kämpfe.</li>
+    </ul>
+    <h3>Grenzen</h3>
+    <ul>
+      <li>275 Kämpfe sind für Textmodelle mit tausenden Merkmalen wenig; kleine Effekte können wir nicht ausschließen, nur große.</li>
+      <li>Korrelation, nicht Ursache: Ein zuversichtlicher Kämpfer kann zuversichtlich sein, <i>weil</i> er weiß, dass er gut ist (dann steckt es schon in der Quote).</li>
+      <li>Media-Day-Antworten sind eingeübt und medienwirksam; Trash Talk und Ironie verstehen Wortlisten nicht.</li>
+      <li>Transkription und Sprechertrennung sind automatisch (κ 0,87), ein kleiner Teil Reportertext bleibt im Kämpfertext.</li>
+    </ul>`;
+}
+
+const ZEICHNE = { ueberblick: zeichneUeberblick, ergebnisse: zeichneErgebnisse, methoden: zeichneMethoden, validitaet: zeichneValiditaet, daten: zeichneDaten, nachvollziehen: zeichneNachvollziehen };
+zeigeSeite(SEITEN.map(s => s[0]).includes(location.hash.slice(1)) ? location.hash.slice(1) : "ueberblick");
+</script>
+</body>
+</html>
