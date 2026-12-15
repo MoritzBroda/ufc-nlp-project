@@ -86,3 +86,8 @@ Scripts `04` (LLM) and `05` (embeddings) need [Ollama](https://ollama.com) with 
 | [UFC DATASETS 1994-2026](https://www.kaggle.com/datasets/neelagiriaditya/ufc-datasets-1994-2025) (Aditya Ratan, Kaggle) | Events, fights and round statistics from UFCStats | CC0 |
 | [Ultimate UFC Dataset](https://www.kaggle.com/datasets/mdabbert/ultimate-ufc-dataset) (mdabbert, Kaggle) | Pre-fight betting odds | CC BY 4.0 |
 | YouTube channels MMA Junkie, UFC and MMA Fighting | Media-day interviews, transcribed by us | Rights remain with the channels |
+
+## Authors
+
+- Jonas Schrepfer ([@Kingofstrix](https://github.com/Kingofstrix))
+- Moritz Broda ([@MoritzBroda](https://github.com/MoritzBroda))
